@@ -1,0 +1,11 @@
+<dvtablesearch dvtablesearchid="350b4e79-3ef2-f111-a5ed-000d3a83150f">
+  <appmoduleuniquename>rlx_ROLIXAtelierSAV</appmoduleuniquename>
+  <iscustomizable>1</iscustomizable>
+  <m365appmoduleid>
+    <uniquename>rlx_ROLIXAtelierSAV</uniquename>
+  </m365appmoduleid>
+  <name>M365_Primary_model_rlx_ROLIXAtelierSAV</name>
+  <searchtype>0</searchtype>
+  <statecode>1</statecode>
+  <statuscode>2</statuscode>
+</dvtablesearch>

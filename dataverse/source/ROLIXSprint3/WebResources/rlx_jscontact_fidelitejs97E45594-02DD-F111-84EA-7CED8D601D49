@@ -1,0 +1,25 @@
+// ROLIX - Fiche contact Boutique Geneviève : affiche le détail fidélité uniquement pour les membres
+var ROLIX = window.ROLIX || {};
+ROLIX.Fidelite = {
+  onLoad: function (executionContext) {
+    var form = executionContext.getFormContext();
+    var membre = form.getAttribute("rlx_membrefidelite");
+    if (membre) { membre.addOnChange(ROLIX.Fidelite.toggle); }
+    ROLIX.Fidelite.toggle(executionContext);
+  },
+  toggle: function (executionContext) {
+    var form = executionContext.getFormContext();
+    var membre = form.getAttribute("rlx_membrefidelite");
+    var estMembre = !!membre && membre.getValue() === true;
+    ["rlx_niveaufidelite", "rlx_pointsfidelite", "rlx_dateadhesion"].forEach(function (nom) {
+      var c = form.getControl(nom);
+      if (c) { c.setVisible(estMembre); }
+    });
+    var onglet = form.ui.tabs.get("rlx_tab_rolix");
+    if (onglet) {
+      var historique = onglet.sections.get("rlx_sec_historique_fidelite");
+      if (historique) { historique.setVisible(estMembre); }
+    }
+  }
+};
+window.ROLIX = ROLIX;

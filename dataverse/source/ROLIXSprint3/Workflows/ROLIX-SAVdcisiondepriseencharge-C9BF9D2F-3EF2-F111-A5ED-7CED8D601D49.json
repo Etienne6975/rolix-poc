@@ -1,0 +1,133 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "rlx_sharedcommondataserviceforapps_0b7b4"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Quand_la_prise_en_charge_change": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "incident",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "rlx_priseencharge",
+              "subscriptionRequest/filterexpression": "statecode eq 0 and rlx_priseencharge ne 721000000"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Selon_la_decision": {
+          "type": "Switch",
+          "runAfter": {},
+          "expression": "@triggerOutputs()?['body/rlx_priseencharge']",
+          "cases": {
+            "Acceptee": {
+              "case": 721000001,
+              "actions": {
+                "Creer_tache_atelier": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "tasks",
+                      "item/subject": "Atelier - réceptionner et diagnostiquer : @{triggerOutputs()?['body/title']}",
+                      "item/description": "Prise en charge SAV acceptée. Montre : @{coalesce(triggerOutputs()?['body/_productid_value@OData.Community.Display.V1.FormattedValue'],'non renseignée')} - N° de série : @{coalesce(triggerOutputs()?['body/rlx_numeroserie'],'non renseigné')}. Mettre à jour l'étape de réparation dans l'app ROLIX Atelier SAV.",
+                      "item/scheduledend": "@addDays(utcNow(), 3)",
+                      "item/prioritycode": 1,
+                      "item/regardingobjectid_incident_task@odata.bind": "incidents(@{triggerOutputs()?['body/incidentid']})"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            },
+            "Refusee": {
+              "case": 721000002,
+              "actions": {
+                "Tracer_le_refus": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "annotations",
+                      "item/subject": "Prise en charge SAV refusée",
+                      "item/notetext": "Motif : @{coalesce(triggerOutputs()?['body/rlx_motifrefus'],'non précisé')}",
+                      "item/objectid_incident@odata.bind": "incidents(@{triggerOutputs()?['body/incidentid']})"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Annuler_la_demande": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "Tracer_le_refus": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "incidents",
+                      "recordId": "@triggerOutputs()?['body/incidentid']",
+                      "item/statecode": 2,
+                      "item/statuscode": 6
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "actions": {}
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

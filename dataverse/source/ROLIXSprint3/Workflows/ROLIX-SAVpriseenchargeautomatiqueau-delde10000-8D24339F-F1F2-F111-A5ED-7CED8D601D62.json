@@ -1,0 +1,132 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "rlx_sharedcommondataserviceforapps_0b7b4"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Quand_une_demande_SAV_est_creee_ou_la_montre_change": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 4,
+              "subscriptionRequest/entityname": "incident",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "productid",
+              "subscriptionRequest/filterexpression": "statecode eq 0 and rlx_priseencharge eq 721000000 and _productid_value ne null"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Lire_la_montre": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "products",
+              "recordId": "@triggerOutputs()?['body/_productid_value']",
+              "$select": "name,price"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Prix_superieur_a_10000": {
+          "type": "If",
+          "runAfter": {
+            "Lire_la_montre": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@float(coalesce(outputs('Lire_la_montre')?['body/price'],0))",
+                  10000
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Accepter_la_prise_en_charge": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "incidents",
+                  "recordId": "@triggerOutputs()?['body/incidentid']",
+                  "item/rlx_priseencharge": 721000001
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Tracer_la_regle": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Accepter_la_prise_en_charge": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "annotations",
+                  "item/subject": "Prise en charge acceptée automatiquement",
+                  "item/notetext": "Règle SAV : toute montre de plus de 10 000 est toujours prise en charge. Montre : @{outputs('Lire_la_montre')?['body/name']} - prix : @{outputs('Lire_la_montre')?['body/price']}.",
+                  "item/objectid_incident@odata.bind": "incidents(@{triggerOutputs()?['body/incidentid']})"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

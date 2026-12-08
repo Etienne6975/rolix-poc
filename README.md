@@ -1,36 +1,61 @@
-# POC ROLIX – CRM Dynamics 365 et site client
+# ROLIX – CRM Dynamics 365 et site client
 
-Projet BUT Informatique (SAÉ) d'Etienne Masson-Gautier : un POC de CRM pour **ROLIX**, manufacture horlogère fictive de Genève (boutiques de Genève et Lausanne). Le CRM est construit sur Dynamics 365 / Power Apps (Dataverse), avec un site client en C# branché sur le même Dataverse.
+Projet de SAÉ du BUT Informatique d'Etienne Masson-Gautier. ROLIX est une manufacture horlogère fictive de Genève, avec deux boutiques (Genève et Lausanne). Le projet livre :
 
-## Une version par sprint
+- un **CRM sur Dynamics 365 / Dataverse** pour les commerciaux, l'atelier, l'équipe qualité et la direction ;
+- un **site client en ASP.NET Core (C#)** qui lit et écrit dans le même Dataverse : catalogue, comptes clients, demandes de devis, demandes SAV et suivi des réparations.
 
-Chaque sprint est une version du projet, avec sa propre solution dans Power Apps : **ROLIX - Sprint 1**, **ROLIX - Sprint 2**, **ROLIX - Sprint 3** (éditeur `rlx`). La solution **POC ROLIX** reste celle du POC initial. Le dossier d'un sprint contient le site et la partie Dynamics **tels qu'ils sont à la fin de ce sprint**. Un nouveau sprint part de la version du sprint précédent.
+Site en ligne : **https://rolix-site-emasson.azurewebsites.net**
 
-| Sprint | Solution Power Apps (version) | Revue | User stories | Force | Statut | Dossier |
-| --- | --- | --- | --- | --- | --- | --- |
-| Sprint 1 | ROLIX - Sprint 1 (1.1.0.0) | 10/12/2026 | 11 | 62 | Terminé (US-10 partielle) | [sprint-1](sprint-1) · [rendu](sprint-1/rendu/RENDU-SPRINT-1.md) |
-| Sprint 2 | ROLIX - Sprint 2 (1.2.0.0) | 17/12/2026 | 11 | 52 | À faire, base = Sprint 1 | [sprint-2](sprint-2) |
-| Sprint 3 | ROLIX - Sprint 3 (1.3.0.0) | 18/02/2027 | 11 | 113 | À faire, base = Sprint 2 | [sprint-3](sprint-3) |
-
-Backlog complet (33 user stories, questions client) : [docs/backlog/BACKLOG.md](docs/backlog/BACKLOG.md).
-
-## Contenu du dépôt
+## Organisation du dépôt
 
 ```
-sprint-1/              Version 1.1 : site, Dynamics, rendu et captures du Sprint 1
-  site/RolixSite/      Site client ASP.NET Core 8 (catalogue, devis, SAV, suivi, boutiques)
-  dynamics/            Composants Dataverse + export de la solution POC ROLIX
-  rendu/               Réalisation et tests par user story
-sprint-2/              Version 1.2 (en cours) : copie de la base du Sprint 1
-sprint-3/              Version 1.3 (à venir) : initialisée avec la base du Sprint 1
-docs/backlog/          Backlog Excel d'origine + version Markdown avec statuts
-docs/poc/              Documents du POC initial : présentation, récapitulatif, scénario de démo
+site-web/RolixSite/   Site client ASP.NET Core (code, photos, scripts de lancement)
+dataverse/            Partie CRM : modèle de données, rôles, flux, applications
+  solutions/          Exports non gérés des solutions ROLIX - Sprint 1, 2, 3
+  source/             Dernière solution décompressée, lisible sur GitHub
+  donnees-demo.md     Comptes clients de démonstration et données de test
+deploiement/          Mise en ligne sur Azure App Service (script et paquet)
+docs/
+  sae/                Présentation SAE : besoins du client
+  backlog/            Backlog des 33 user stories (Excel, Markdown, import Jira)
+  sprints/            Contenu et avancement de chaque sprint
+  rendus/             Rendus de sprint, captures
+  poc/                Documents du POC initial
 ```
 
-## Lancer le site d'un sprint
+## Architecture
 
-Prérequis : SDK .NET 8 ou plus. Sous Windows, double-cliquer sur `sprint-N/site/RolixSite/Lancer-RolixSite.cmd`, puis valider le code affiché sur https://login.microsoft.com/device avec un compte de l'environnement Dynamics. Sans connexion, le site tourne en mode démonstration. Détails : [sprint-1/site/RolixSite/README.md](sprint-1/site/RolixSite/README.md).
+```
+Client (navigateur)  ──►  Site ROLIX (ASP.NET Core, Azure App Service)  ──►  API Web Dataverse (OData v4)
+                                                                               │
+Équipes ROLIX  ──►  Applications Dynamics 365 (CRM, Atelier SAV, boutiques) ──┤
+                                                                               │
+                                                     Flux Power Automate ◄────┘
+```
 
-## Environnement Dynamics
+Le CRM est la seule source de vérité : catalogue et photos, comptes clients (fiche contact), demandes de devis (prospects), demandes SAV, devis, commandes et factures.
 
-`BUT_INFO_SAE_DYYNAMICS_ROLIX`, solutions **ROLIX - Sprint 1 / 2 / 3** (une par version) et **POC ROLIX** (POC initial). Composants et procédure d'import ou d'export par version : `sprint-N/dynamics/README.md`.
+## Sprints
+
+Chaque sprint correspond à une solution Power Apps ; un sprint reprend la base du précédent.
+
+| Sprint | Solution (version) | Revue | User stories | Statut | Détail |
+| --- | --- | --- | --- | --- | --- |
+| Sprint 1 | ROLIX - Sprint 1 (1.1.0.0) | 10/12/2026 | 11 (62 points) | Terminé (US-10 partielle) | [sprint-1](docs/sprints/sprint-1.md) · [rendu](docs/rendus/rendu-sprint-1.md) |
+| Sprint 2 | ROLIX - Sprint 2 (1.2.0.0) | 17/12/2026 | 11 (52 points) | À faire (US-16, US-17 commencées) | [sprint-2](docs/sprints/sprint-2.md) |
+| Sprint 3 | ROLIX - Sprint 3 (1.3.0.0) | 18/02/2027 | 11 (113 points) | À faire (US-04, US-06 faites en avance) | [sprint-3](docs/sprints/sprint-3.md) |
+
+Backlog complet et questions au client : [docs/backlog/backlog.md](docs/backlog/backlog.md).
+
+## Démarrer
+
+- **Site en local** (Windows, SDK .NET 8 ou plus) : double-clic sur `site-web/RolixSite/Ouvrir-RolixSite-Firefox.cmd`, puis saisir le code affiché sur https://login.microsoft.com/device. Sans connexion, le site tourne en mode démonstration. Détails : [site-web/RolixSite/README.md](site-web/RolixSite/README.md).
+- **Site en ligne** : [deploiement/README.md](deploiement/README.md).
+- **CRM** : importer une solution de `dataverse/solutions/` dans un environnement Dataverse. Détails : [dataverse/README.md](dataverse/README.md).
+- **Comptes de démonstration** : `claire.dubois@exemple.ch` / `Rolix2026!` et quatre autres, voir [dataverse/donnees-demo.md](dataverse/donnees-demo.md).
+
+## Environnement
+
+- Dynamics 365 : `BUT_INFO_SAE_DYYNAMICS_ROLIX` — https://butinfosaedyynamicsrolix.crm17.dynamics.com
+- Azure : abonnement Azure for Students, application `rolix-site-emasson`

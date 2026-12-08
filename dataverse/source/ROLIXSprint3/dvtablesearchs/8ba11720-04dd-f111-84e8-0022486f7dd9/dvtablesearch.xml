@@ -1,0 +1,11 @@
+<dvtablesearch dvtablesearchid="8ba11720-04dd-f111-84e8-0022486f7dd9">
+  <appmoduleuniquename>rlx_ROLIXGeneve</appmoduleuniquename>
+  <iscustomizable>1</iscustomizable>
+  <m365appmoduleid>
+    <uniquename>rlx_ROLIXGeneve</uniquename>
+  </m365appmoduleid>
+  <name>M365_Primary_model_rlx_ROLIXGeneve</name>
+  <searchtype>0</searchtype>
+  <statecode>1</statecode>
+  <statuscode>2</statuscode>
+</dvtablesearch>

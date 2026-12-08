@@ -1,0 +1,133 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "rlx_sharedcommondataserviceforapps_0b7b4"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Chaque_mois": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Month",
+            "interval": 1,
+            "startTime": "2026-12-01T07:00:00Z",
+            "timeZone": "Romance Standard Time"
+          }
+        }
+      },
+      "actions": {
+        "Commandes_d_il_y_a_5_ans": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "salesorders",
+              "$select": "salesorderid,name,ordernumber,datefulfilled,_customerid_value,totalamount",
+              "$filter": "statecode eq 3 and datefulfilled ge @{formatDateTime(addToTime(utcNow(), -61, 'Month'), 'yyyy-MM-dd')} and datefulfilled lt @{formatDateTime(addToTime(utcNow(), -60, 'Month'), 'yyyy-MM-dd')}"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Pour_chaque_commande": {
+          "type": "Foreach",
+          "runAfter": {
+            "Commandes_d_il_y_a_5_ans": [
+              "Succeeded"
+            ]
+          },
+          "foreach": "@outputs('Commandes_d_il_y_a_5_ans')?['body/value']",
+          "actions": {
+            "Client_contact": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "contacts",
+                  "$select": "contactid,fullname",
+                  "$filter": "contactid eq @{items('Pour_chaque_commande')?['_customerid_value']}",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Condition_client_contact": {
+              "type": "If",
+              "runAfter": {
+                "Client_contact": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@length(outputs('Client_contact')?['body/value'])",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Creer_la_tache_de_revision": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "tasks",
+                      "item/subject": "Proposer une révision 5 ans - @{first(outputs('Client_contact')?['body/value'])?['fullname']}",
+                      "item/description": "La commande @{items('Pour_chaque_commande')?['ordernumber']} (@{items('Pour_chaque_commande')?['name']}) a été exécutée le @{formatDateTime(items('Pour_chaque_commande')?['datefulfilled'], 'dd/MM/yyyy')}. Contacter le client pour lui proposer la révision complète du mouvement (RLX-SAV-REV).",
+                      "item/scheduledend": "@addDays(utcNow(), 14)",
+                      "item/prioritycode": 1,
+                      "item/regardingobjectid_contact_task@odata.bind": "contacts(@{items('Pour_chaque_commande')?['_customerid_value']})"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

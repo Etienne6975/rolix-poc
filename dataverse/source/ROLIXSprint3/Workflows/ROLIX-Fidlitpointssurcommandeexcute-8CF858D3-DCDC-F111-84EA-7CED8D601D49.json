@@ -1,0 +1,261 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "rlx_sharedcommondataserviceforapps_0b7b4"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Quand_une_commande_est_executee": {
+          "metadata": {
+            "operationMetadataId": "1ffd96ce-f723-4bcb-aec0-b6c8f5394adf"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "salesorder",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "statecode",
+              "subscriptionRequest/filterexpression": "statecode eq 3"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Condition_Boutique_Geneve": {
+          "actions": {
+            "Rechercher_le_client_membre": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "7959461c-b8f8-4dbb-ad62-a023e2f0540f"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "contacts",
+                  "$select": "contactid,fullname,rlx_pointsfidelite,rlx_niveaufidelite",
+                  "$filter": "contactid eq @{triggerOutputs()?['body/_customerid_value']} and rlx_membrefidelite eq true",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Condition_Client_membre_fidelite": {
+              "actions": {
+                "Points_gagnes": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "686542af-633a-4c76-b4ac-87a8c1741289"
+                  },
+                  "type": "Compose",
+                  "inputs": "@div(int(first(split(string(coalesce(triggerOutputs()?['body/totalamount'], 0)), '.'))), 10)"
+                },
+                "Nouveau_total_points": {
+                  "runAfter": {
+                    "Points_gagnes": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "b560a5ec-eff4-4599-a1b0-ff18f48e93fe"
+                  },
+                  "type": "Compose",
+                  "inputs": "@add(coalesce(first(outputs('Rechercher_le_client_membre')?['body/value'])?['rlx_pointsfidelite'], 0), outputs('Points_gagnes'))"
+                },
+                "Nouveau_niveau": {
+                  "runAfter": {
+                    "Nouveau_total_points": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "ff70ac92-7305-4687-9a3b-abba30633931"
+                  },
+                  "type": "Compose",
+                  "inputs": "@if(greaterOrEquals(outputs('Nouveau_total_points'), 15000), 721000003, if(greaterOrEquals(outputs('Nouveau_total_points'), 7500), 721000002, if(greaterOrEquals(outputs('Nouveau_total_points'), 2500), 721000001, 721000000)))"
+                },
+                "Mettre_a_jour_le_client": {
+                  "runAfter": {
+                    "Nouveau_niveau": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "903cc07f-79db-4cfe-af6e-3c644acb3350"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "contacts",
+                      "recordId": "@triggerOutputs()?['body/_customerid_value']",
+                      "item/rlx_niveaufidelite": "@outputs('Nouveau_niveau')",
+                      "item/rlx_pointsfidelite": "@outputs('Nouveau_total_points')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Enregistrer_le_mouvement_de_fidelite": {
+                  "runAfter": {
+                    "Mettre_a_jour_le_client": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "bbf4026e-0b53-4324-bfef-956632686c72"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "rlx_mouvementfidelites",
+                      "item/rlx_name": "+@{outputs('Points_gagnes')} pts - commande @{triggerOutputs()?['body/ordernumber']}",
+                      "item/rlx_typemouvement": 721000000,
+                      "item/rlx_points": "@outputs('Points_gagnes')",
+                      "item/rlx_soldeapres": "@outputs('Nouveau_total_points')",
+                      "item/rlx_niveauapres": "@outputs('Nouveau_niveau')",
+                      "item/rlx_montantcommande": "@coalesce(triggerOutputs()?['body/totalamount'], 0)",
+                      "item/rlx_datemouvement": "@utcNow()",
+                      "item/rlx_ClientId@odata.bind": "contacts(@{triggerOutputs()?['body/_customerid_value']})",
+                      "item/rlx_CommandeId@odata.bind": "salesorders(@{triggerOutputs()?['body/salesorderid']})",
+                      "item/rlx_BoutiqueId@odata.bind": "sites(7481a888-21d9-f111-84ea-7ced8d601d49)"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Condition_Changement_de_niveau": {
+                  "actions": {
+                    "Tache_felicitations": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "4cc04c08-44c0-4bd9-8ff6-70d0a1ff9207"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "CreateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "tasks",
+                          "item/subject": "Féliciter @{first(outputs('Rechercher_le_client_membre')?['body/value'])?['fullname']} : passage au niveau @{if(equals(outputs('Nouveau_niveau'), 721000003), 'Platine', if(equals(outputs('Nouveau_niveau'), 721000002), 'Or', if(equals(outputs('Nouveau_niveau'), 721000001), 'Argent', 'Bronze')))}",
+                          "item/description": "Le client vient de passer au niveau @{if(equals(outputs('Nouveau_niveau'), 721000003), 'Platine', if(equals(outputs('Nouveau_niveau'), 721000002), 'Or', if(equals(outputs('Nouveau_niveau'), 721000001), 'Argent', 'Bronze')))} du programme de fidélité ROLIX. L'appeler ou lui écrire pour le féliciter et lui présenter ses avantages.",
+                          "item/scheduledend": "@addDays(utcNow(), 3)",
+                          "item/regardingobjectid_contact_task@odata.bind": "contacts(@{triggerOutputs()?['body/_customerid_value']})"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Enregistrer_le_mouvement_de_fidelite": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "and": [
+                      {
+                        "greater": [
+                          "@outputs('Nouveau_niveau')",
+                          "@coalesce(first(outputs('Rechercher_le_client_membre')?['body/value'])?['rlx_niveaufidelite'], 721000000)"
+                        ]
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "dc8f4123-300e-4811-8c88-2dbb275b08ee"
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "Rechercher_le_client_membre": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@length(outputs('Rechercher_le_client_membre')?['body/value'])",
+                      0
+                    ]
+                  }
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "07cb0bb7-2e06-4675-9e43-b8db924aff65"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {},
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@triggerOutputs()?['body/_rlx_boutiqueid_value']",
+                  "7481a888-21d9-f111-84ea-7ced8d601d49"
+                ]
+              },
+              {
+                "not": {
+                  "equals": [
+                    "@empty(triggerOutputs()?['body/_customerid_value'])",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "dadaae4a-1f7f-434a-afcf-deb92318faff"
+          },
+          "type": "If"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

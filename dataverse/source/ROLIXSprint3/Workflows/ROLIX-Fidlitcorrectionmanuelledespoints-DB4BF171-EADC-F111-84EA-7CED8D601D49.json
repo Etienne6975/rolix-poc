@@ -1,0 +1,174 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "rlx_sharedcommondataserviceforapps_0b7b4"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Quand_une_correction_est_ajoutee": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "rlx_mouvementfidelite",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filterexpression": "rlx_typemouvement eq 721000001"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Obtenir_le_client": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "contacts",
+              "recordId": "@triggerOutputs()?['body/_rlx_clientid_value']",
+              "$select": "fullname,rlx_pointsfidelite,rlx_niveaufidelite"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Nouveau_total_points": {
+          "type": "Compose",
+          "runAfter": {
+            "Obtenir_le_client": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@max(0, add(coalesce(outputs('Obtenir_le_client')?['body/rlx_pointsfidelite'], 0), coalesce(triggerOutputs()?['body/rlx_points'], 0)))"
+        },
+        "Nouveau_niveau": {
+          "type": "Compose",
+          "runAfter": {
+            "Nouveau_total_points": [
+              "Succeeded"
+            ]
+          },
+          "inputs": "@if(greaterOrEquals(outputs('Nouveau_total_points'), 15000), 721000003, if(greaterOrEquals(outputs('Nouveau_total_points'), 7500), 721000002, if(greaterOrEquals(outputs('Nouveau_total_points'), 2500), 721000001, 721000000)))"
+        },
+        "Mettre_a_jour_le_client": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Nouveau_niveau": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "contacts",
+              "recordId": "@triggerOutputs()?['body/_rlx_clientid_value']",
+              "item/rlx_pointsfidelite": "@outputs('Nouveau_total_points')",
+              "item/rlx_niveaufidelite": "@outputs('Nouveau_niveau')"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Completer_le_mouvement": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Mettre_a_jour_le_client": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "rlx_mouvementfidelites",
+              "recordId": "@triggerOutputs()?['body/rlx_mouvementfideliteid']",
+              "item/rlx_soldeapres": "@outputs('Nouveau_total_points')",
+              "item/rlx_niveauapres": "@outputs('Nouveau_niveau')",
+              "item/rlx_datemouvement": "@coalesce(triggerOutputs()?['body/rlx_datemouvement'], utcNow())"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Condition_Changement_de_niveau": {
+          "type": "If",
+          "runAfter": {
+            "Completer_le_mouvement": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@outputs('Nouveau_niveau')",
+                  "@coalesce(outputs('Obtenir_le_client')?['body/rlx_niveaufidelite'], 721000000)"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Tache_felicitations": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "tasks",
+                  "item/subject": "Féliciter @{outputs('Obtenir_le_client')?['body/fullname']} : passage au niveau @{if(equals(outputs('Nouveau_niveau'), 721000003), 'Platine', if(equals(outputs('Nouveau_niveau'), 721000002), 'Or', if(equals(outputs('Nouveau_niveau'), 721000001), 'Argent', 'Bronze')))}",
+                  "item/description": "Le client vient de passer au niveau @{if(equals(outputs('Nouveau_niveau'), 721000003), 'Platine', if(equals(outputs('Nouveau_niveau'), 721000002), 'Or', if(equals(outputs('Nouveau_niveau'), 721000001), 'Argent', 'Bronze')))} du programme de fidélité ROLIX. L'appeler ou lui écrire pour le féliciter et lui présenter ses avantages.",
+                  "item/scheduledend": "@addDays(utcNow(), 3)",
+                  "item/regardingobjectid_contact_task@odata.bind": "contacts(@{triggerOutputs()?['body/_rlx_clientid_value']})"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

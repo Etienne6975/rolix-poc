@@ -1,0 +1,26 @@
+var ROLIX = ROLIX || {};
+ROLIX.SAV = {
+  ACCEPTEE: 721000001,
+  REFUSEE: 721000002,
+  onLoad: function (ctx) { ROLIX.SAV.appliquer(ctx.getFormContext()); },
+  onChangePriseEnCharge: function (ctx) {
+    var f = ctx.getFormContext();
+    ROLIX.SAV.appliquer(f);
+    var v = f.getAttribute("rlx_priseencharge").getValue();
+    if (v === ROLIX.SAV.ACCEPTEE && !f.getAttribute("rlx_etapereparation").getValue()) {
+      f.getAttribute("rlx_etapereparation").setValue(721000000);
+    }
+  },
+  appliquer: function (f) {
+    var a = f.getAttribute("rlx_priseencharge"); if (!a) return;
+    var v = a.getValue();
+    var motif = f.getControl("rlx_motifrefus");
+    if (motif) motif.setVisible(v === ROLIX.SAV.REFUSEE);
+    f.getAttribute("rlx_motifrefus").setRequiredLevel(v === ROLIX.SAV.REFUSEE ? "required" : "none");
+    var tab = f.ui.tabs.get("tab_atelier");
+    if (tab) tab.setVisible(v === ROLIX.SAV.ACCEPTEE);
+    if (v === ROLIX.SAV.REFUSEE) {
+      f.ui.setFormNotification("Demande refusée : renseignez le motif. La demande sera annulée automatiquement à l'enregistrement.", "WARNING", "rlx_refus");
+    } else { f.ui.clearFormNotification("rlx_refus"); }
+  }
+};
