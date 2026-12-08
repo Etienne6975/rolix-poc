@@ -68,10 +68,28 @@
       prec.disabled = piste.scrollLeft <= 2;
       suiv.disabled = piste.scrollLeft + piste.clientWidth >= piste.scrollWidth - 2;
     };
-    prec.addEventListener("click", () => piste.scrollBy({ left: -pas() }));
-    suiv.addEventListener("click", () => piste.scrollBy({ left: pas() }));
+    prec.addEventListener("click", () => { piste.scrollBy({ left: -pas() }); pauseLongue(); });
+    suiv.addEventListener("click", () => { piste.scrollBy({ left: pas() }); pauseLongue(); });
     piste.addEventListener("scroll", maj, { passive: true });
     window.addEventListener("resize", maj);
     maj();
+
+    // Défilement automatique : une carte toutes les 4 secondes, retour au début à la fin.
+    // En pause au survol, au clavier, au toucher, onglet caché, et désactivé si l'utilisateur limite les animations.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+    let enPause = false, reprise = 0;
+    const pauseLongue = () => { reprise = Date.now() + 10000; };
+    for (const el of [piste, prec.parentElement]) {
+      el.addEventListener("mouseenter", () => { enPause = true; });
+      el.addEventListener("mouseleave", () => { enPause = false; });
+    }
+    piste.addEventListener("focusin", () => { enPause = true; });
+    piste.addEventListener("focusout", () => { enPause = false; });
+    piste.addEventListener("touchstart", pauseLongue, { passive: true });
+    setInterval(() => {
+      if (enPause || document.hidden || Date.now() < reprise) return;
+      const fin = piste.scrollLeft + piste.clientWidth >= piste.scrollWidth - 2;
+      piste.scrollTo({ left: fin ? 0 : piste.scrollLeft + pas() });
+    }, 4000);
   }
 })();
