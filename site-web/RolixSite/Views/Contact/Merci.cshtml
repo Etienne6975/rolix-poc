@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Message envoyé";
+    var prenom = TempData["Prenom"] as string;
+}
+
+<div class="conteneur page confirmation">
+    <h1>Message envoyé</h1>
+    <p class="chapo">
+        Merci@(string.IsNullOrWhiteSpace(prenom) ? "" : " " + prenom). Votre message est arrivé chez nos conseillers : vous recevrez une réponse sous 48 heures.
+    </p>
+    <div class="actions">
+        <a class="bouton" asp-controller="Montres" asp-action="Index">Revenir aux montres</a>
+        <a class="bouton bouton-discret" asp-controller="Boutiques" asp-action="Index">Voir nos boutiques</a>
+    </div>
+</div>

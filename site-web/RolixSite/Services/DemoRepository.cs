@@ -86,6 +86,8 @@ public class DemoRepository(IWebHostEnvironment env) : IRolixRepository
     public Task<IReadOnlyList<Boutique>> GetBoutiquesAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Boutique>>(Boutiques);
 
+    public Task CreerContactAsync(ContactForm f, Guid? contactId, CancellationToken ct = default) => Task.CompletedTask;
+
     public Task CreerDemandeDevisAsync(DemandeDevisForm f, Guid contactId, CancellationToken ct = default)
     {
         var montre = Montres.FirstOrDefault(m => m.Id == f.MontreId);

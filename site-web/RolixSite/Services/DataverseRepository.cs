@@ -92,6 +92,21 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
                 r.Str("emailaddress"))).ToList();
         })!;
 
+    public async Task CreerContactAsync(ContactForm f, Guid? contactId, CancellationToken ct = default)
+    {
+        await dv.CreateAsync("leads", new Dictionary<string, object?>
+        {
+            ["subject"] = $"Contact web - {f.Sujet}",
+            ["firstname"] = f.Prenom,
+            ["lastname"] = f.Nom,
+            ["emailaddress1"] = f.Email,
+            ["telephone1"] = f.Telephone,
+            ["description"] = f.Message,
+            ["leadsourcecode"] = Choix.SourceProspectWeb,
+            ["parentcontactid@odata.bind"] = contactId is null ? null : $"/contacts({contactId})",
+        }, "leadid", ct);
+    }
+
     public async Task CreerDemandeDevisAsync(DemandeDevisForm f, Guid contactId, CancellationToken ct = default)
     {
         var montres = await GetMontresAsync(ct);

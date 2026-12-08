@@ -97,3 +97,40 @@ public record SuiviResultat(
     bool Cloturee,
     int? PriseEnCharge,
     int? Etape);
+
+/// <summary>US-03 : formulaire « Contactez-nous », ouvert à tous les visiteurs.</summary>
+public class ContactForm
+{
+    public static readonly string[] Sujets =
+        ["Une question sur une montre", "Garantie ou réparation", "Rendez-vous en boutique", "Autre demande"];
+
+    [Display(Name = "Prénom")]
+    [StringLength(50)]
+    public string? Prenom { get; set; }
+
+    [Display(Name = "Nom")]
+    [Required(ErrorMessage = "Indiquez votre nom.")]
+    [StringLength(50)]
+    public string Nom { get; set; } = "";
+
+    [Display(Name = "E-mail")]
+    [Required(ErrorMessage = "Indiquez votre e-mail pour que nous puissions vous répondre.")]
+    [EmailAddress(ErrorMessage = "Cette adresse e-mail n'est pas valide.")]
+    public string Email { get; set; } = "";
+
+    [Display(Name = "Téléphone (facultatif)")]
+    [Phone(ErrorMessage = "Ce numéro de téléphone n'est pas valide.")]
+    public string? Telephone { get; set; }
+
+    [Display(Name = "Sujet")]
+    [Required(ErrorMessage = "Choisissez le sujet de votre message.")]
+    public string Sujet { get; set; } = "";
+
+    [Display(Name = "Votre message")]
+    [Required(ErrorMessage = "Écrivez votre message.")]
+    [StringLength(2000)]
+    public string Message { get; set; } = "";
+
+    /// <summary>Champ piège anti-robot : invisible, doit rester vide.</summary>
+    public string? SiteWeb { get; set; }
+}

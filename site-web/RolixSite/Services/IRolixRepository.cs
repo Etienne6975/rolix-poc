@@ -17,6 +17,9 @@ public interface IRolixRepository
     /// <summary>US-02 : crée un prospect (origine Web) relié au contact du client connecté.</summary>
     Task CreerDemandeDevisAsync(DemandeDevisForm form, Guid contactId, CancellationToken ct = default);
 
+    /// <summary>US-03 : message du formulaire de contact, enregistré comme prospect dans le CRM.</summary>
+    Task CreerContactAsync(ContactForm form, Guid? contactId, CancellationToken ct = default);
+
     /// <summary>US-07 : crée la demande SAV "À valider" pour le contact du client connecté. Renvoie le n° de demande.</summary>
     Task<string> CreerDemandeSavAsync(DemandeSavForm form, Guid contactId, CancellationToken ct = default);
 

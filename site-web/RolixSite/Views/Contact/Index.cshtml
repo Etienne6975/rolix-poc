@@ -1,0 +1,60 @@
+@model ContactForm
+@{
+    ViewData["Title"] = "Nous contacter";
+}
+
+<div class="conteneur page page-formulaire">
+    <header class="page-entete">
+        <h1>Nous contacter</h1>
+        <p class="chapo">Une question sur une montre, une réparation ou un rendez-vous en boutique ? Écrivez-nous : un conseiller de Genève ou de Lausanne vous répond sous 48 heures.</p>
+    </header>
+
+    <form method="post" class="formulaire" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alerte" role="alert"></div>
+
+        <div class="champ">
+            <label asp-for="Sujet"></label>
+            <select asp-for="Sujet">
+                <option value="">Choisir un sujet</option>
+                @foreach (var s in ContactForm.Sujets)
+                {
+                    <option value="@s" selected="@(Model.Sujet == s)">@s</option>
+                }
+            </select>
+            <span asp-validation-for="Sujet" class="erreur"></span>
+        </div>
+
+        <div class="champ">
+            <label asp-for="Prenom"></label>
+            <input asp-for="Prenom" autocomplete="given-name" />
+        </div>
+        <div class="champ">
+            <label asp-for="Nom"></label>
+            <input asp-for="Nom" autocomplete="family-name" />
+            <span asp-validation-for="Nom" class="erreur"></span>
+        </div>
+        <div class="champ">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" type="email" autocomplete="email" />
+            <span asp-validation-for="Email" class="erreur"></span>
+        </div>
+        <div class="champ">
+            <label asp-for="Telephone"></label>
+            <input asp-for="Telephone" type="tel" autocomplete="tel" />
+            <span asp-validation-for="Telephone" class="erreur"></span>
+        </div>
+
+        <div class="champ">
+            <label asp-for="Message"></label>
+            <textarea asp-for="Message" rows="6"></textarea>
+            <span asp-validation-for="Message" class="erreur"></span>
+        </div>
+
+        <div class="piege" aria-hidden="true">
+            <label for="SiteWeb">Ne pas remplir</label>
+            <input asp-for="SiteWeb" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <button type="submit" class="bouton">Envoyer mon message</button>
+    </form>
+</div>

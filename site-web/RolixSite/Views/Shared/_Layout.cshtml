@@ -44,6 +44,7 @@
                 <a asp-controller="Montres" asp-action="Index" aria-current="@Courant("Montres")">Nos produits</a>
                 <a asp-controller="Entreprise" asp-action="Index" aria-current="@(Courant("Entreprise") ?? Courant("Boutiques"))">Notre entreprise</a>
                 <a asp-controller="Compte" asp-action="Index" aria-current="@(Courant("Compte") ?? Courant("Service") ?? Courant("Devis"))">Mon compte</a>
+                <a asp-controller="Contact" asp-action="Index" aria-current="@Courant("Contact")">Contact</a>
             </nav>
         </div>
     </header>
@@ -62,7 +63,8 @@
                 <h2>Nos produits</h2>
                 <ul>
                     <li><a asp-controller="Montres" asp-action="Index">Toutes les collections</a></li>
-                    <li><a asp-controller="Devis" asp-action="Index">Nous contacter</a></li>
+                    <li><a asp-controller="Contact" asp-action="Index">Nous contacter</a></li>
+                    <li><a asp-controller="Devis" asp-action="Index">Demander un devis</a></li>
                 </ul>
             </div>
             <div>
