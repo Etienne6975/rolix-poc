@@ -12,6 +12,17 @@ Cinq clients du CRM ont un compte sur le site, avec le mot de passe `Rolix2026!`
 
 Les commandes sont exécutées et les factures payées. Les huit montres ont une photo dans leur fiche produit.
 
+## Demandes SAV « À valider » (pour l'équipe qualité)
+
+Créées sans montre identifiée, elles ne sont pas acceptées automatiquement par la règle des 10 000 : l'équipe qualité décide.
+
+| Demande | Client | Cas |
+| --- | --- | --- |
+| CAS-01013 | Léa Morel | Garantie, montre offerte sans facture, lunette défectueuse |
+| CAS-01014 | Marc Favre | Réparation, verre fêlé, montre d'occasion au numéro de série illisible |
+| CAS-01015 | Nathalie Girard | Plainte, rayure après une révision |
+| CAS-01016 | Antoine Rochat | Garantie, condensation sous le verre |
+
 ## Données de test à supprimer avant une mise en production
 
 - Contacts « Test SITE WEB (à supprimer) » et « Test En ligne (à supprimer) », et leurs demandes CAS-01006, CAS-01007, CAS-01008
