@@ -26,8 +26,7 @@ else
   echo "Region : $REGION"
 
   echo "== 3/5 Application web $APP"
-  # Version .NET la plus recente proposee par Azure (le site, compile en .NET 8, accepte une version superieure).
-  RUNTIME=$(az webapp list-runtimes --os-type linux -o tsv | tr '\t' '\n' | grep -i '^DOTNETCORE:' | sort -t: -k2 -V | tail -1)
+    RUNTIME="${RUNTIME:-DOTNETCORE:10.0}"   # .NET 10 LTS ; le site (compile en .NET 8) s'execute sur une version superieure
   echo "Runtime : $RUNTIME"
   az webapp create -g "$RG" -p rolix-plan -n "$APP" --runtime "$RUNTIME" -o none
 fi
