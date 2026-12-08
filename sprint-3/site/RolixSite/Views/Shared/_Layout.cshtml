@@ -41,11 +41,9 @@
             <a class="marque" href="/" aria-label="ROLIX, accueil">ROLIX</a>
             <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="nav-principale">Menu</button>
             <nav id="nav-principale" class="nav" aria-label="Navigation principale">
-                <a asp-controller="Montres" asp-action="Index" aria-current="@Courant("Montres")">Montres</a>
-                <a asp-controller="Devis" asp-action="Index" aria-current="@Courant("Devis")">Demande de devis</a>
-                <a asp-controller="Service" asp-action="Index" aria-current="@Courant("Service", "Index")">Service après-vente</a>
-                <a asp-controller="Service" asp-action="Suivi" aria-current="@Courant("Service", "Suivi")">Suivre ma demande</a>
-                <a asp-controller="Boutiques" asp-action="Index" aria-current="@Courant("Boutiques")">Boutiques</a>
+                <a asp-controller="Montres" asp-action="Index" aria-current="@Courant("Montres")">Nos produits</a>
+                <a asp-controller="Entreprise" asp-action="Index" aria-current="@(Courant("Entreprise") ?? Courant("Boutiques"))">Notre entreprise</a>
+                <a asp-controller="Compte" asp-action="Index" aria-current="@(Courant("Compte") ?? Courant("Service") ?? Courant("Devis"))">Mon compte</a>
             </nav>
         </div>
     </header>
@@ -61,14 +59,14 @@
                 <p>Manufacture horlogère fondée à Genève en 1897.</p>
             </div>
             <div>
-                <h2>Nos montres</h2>
+                <h2>Nos produits</h2>
                 <ul>
                     <li><a asp-controller="Montres" asp-action="Index">Toutes les collections</a></li>
-                    <li><a asp-controller="Devis" asp-action="Index">Demander un devis</a></li>
+                    <li><a asp-controller="Devis" asp-action="Index">Nous contacter</a></li>
                 </ul>
             </div>
             <div>
-                <h2>Votre montre</h2>
+                <h2>Mon compte</h2>
                 <ul>
                     <li><a asp-controller="Service" asp-action="Index">Garantie et réparation</a></li>
                     <li><a asp-controller="Service" asp-action="Suivi">Suivre une demande</a></li>

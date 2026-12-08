@@ -1,9 +1,11 @@
-﻿@{
+@{
     var collections = (IReadOnlyList<Collection>)ViewBag.Collections;
     var montres = (IReadOnlyList<Montre>)ViewBag.Montres;
-    var selection = collections
+    // Nos nouveautés : trois produits mis à la une, un par collection, sinon les trois premiers du catalogue.
+    var une = collections
         .Select(c => montres.FirstOrDefault(m => m.CollectionId == c.Id))
-        .Where(m => m is not null).Cast<Montre>().ToList();
+        .Where(m => m is not null).Cast<Montre>().Take(3).ToList();
+    if (une.Count < 3) une = une.Concat(montres.Except(une)).Take(3).ToList();
 }
 
 <section class="hero">
@@ -11,8 +13,8 @@
         <h1>Le temps, façonné à Genève depuis 1897.</h1>
         <p class="chapo">Trois collections, des mouvements de manufacture et un atelier qui suit chaque montre toute sa vie.</p>
         <div class="actions">
-            <a class="bouton" asp-controller="Montres" asp-action="Index">Découvrir les montres</a>
-            <a class="bouton bouton-discret" asp-controller="Devis" asp-action="Index">Demander un devis</a>
+            <a class="bouton" asp-controller="Montres" asp-action="Index">Voir nos produits</a>
+            <a class="bouton bouton-discret" asp-controller="Devis" asp-action="Index">Nous contacter</a>
         </div>
     </div>
     <figure class="hero-cadran">
@@ -26,29 +28,15 @@
     <p class="alerte conteneur">Le catalogue est momentanément indisponible. Réessayez dans quelques minutes.</p>
 }
 
-<section class="conteneur collections" aria-labelledby="titre-collections">
-    <h2 id="titre-collections" class="titre-section">Les collections</h2>
-    <ul class="collections-liste">
-        @foreach (var c in collections)
-        {
-            var nb = montres.Count(m => m.CollectionId == c.Id);
-            <li>
-                <a asp-controller="Montres" asp-action="Index" asp-route-collection="@c.Id">
-                    <h3>@c.Nom.Replace("Collection ", "")</h3>
-                    <p>@c.Description</p>
-                    <span class="compte">@nb @(nb > 1 ? "modèles" : "modèle")</span>
-                </a>
-            </li>
-        }
-    </ul>
-</section>
-
-@if (selection.Count > 0)
+@if (une.Count > 0)
 {
-    <section class="conteneur" aria-labelledby="titre-selection">
-        <h2 id="titre-selection" class="titre-section">Une pièce par collection</h2>
-        <ul class="grille-montres">
-            @foreach (var m in selection)
+    <section class="conteneur nouveautes" aria-labelledby="titre-nouveautes">
+        <div class="section-tete">
+            <h2 id="titre-nouveautes">Nos nouveautés</h2>
+            <a asp-controller="Montres" asp-action="Index">Tous nos produits</a>
+        </div>
+        <ul class="grille-montres grille-une">
+            @foreach (var m in une)
             {
                 <partial name="_CarteMontre" model="m" />
             }
@@ -56,15 +44,46 @@
     </section>
 }
 
-<section class="atelier">
-    <div class="conteneur atelier-int">
+<section class="contact" aria-labelledby="titre-contact">
+    <div class="conteneur contact-int">
         <div>
-            <h2>Votre montre a besoin de l'atelier ?</h2>
-            <p>Déclarez un retour sous garantie, une réparation ou une révision. Notre équipe qualité étudie la demande, puis vous suivez chaque étape en ligne avec votre numéro de demande.</p>
+            <h2 id="titre-contact">Besoin d'un conseil ?</h2>
+            <p>Un conseiller ROLIX vous répond sur un modèle, un prix ou un rendez-vous en boutique. Pour une montre déjà achetée, passez par votre espace.</p>
         </div>
         <div class="actions">
-            <a class="bouton bouton-clair" asp-controller="Service" asp-action="Index">Faire une demande</a>
-            <a class="bouton bouton-contour" asp-controller="Service" asp-action="Suivi">Suivre ma demande</a>
+            <a class="bouton bouton-clair" asp-controller="Devis" asp-action="Index">Contactez-nous</a>
+            <a class="bouton bouton-contour" asp-controller="Compte" asp-action="Index">Mon compte</a>
         </div>
     </div>
+</section>
+
+<section class="conteneur actualites" aria-labelledby="titre-actualites">
+    <h2 id="titre-actualites">Actualités</h2>
+
+    <article class="actu">
+        <div class="actu-visuel">@Cadran.Svg("Or rose 18 carats", "actu1", titre: "Cadran de la collection Éditions limitées")</div>
+        <div class="actu-texte">
+            <h3>Une édition limitée en or rose</h3>
+            <p>La manufacture présente une série numérotée en or rose 18 carats, réservée aux boutiques de Genève et Lausanne. Chaque pièce est remontée et réglée à la main.</p>
+            <a asp-controller="Montres" asp-action="Index">Voir la collection</a>
+        </div>
+    </article>
+
+    <article class="actu actu-inverse">
+        <div class="actu-visuel">@Cadran.Svg("Acier", "actu2", titre: "Cadran acier en révision à l'atelier")</div>
+        <div class="actu-texte">
+            <h3>L'atelier passe au suivi en ligne</h3>
+            <p>Garantie, réparation ou révision : déclarez votre demande en ligne, puis suivez chaque étape de l'atelier avec votre numéro de demande.</p>
+            <a asp-controller="Service" asp-action="Index">Faire une demande</a>
+        </div>
+    </article>
+
+    <article class="actu">
+        <div class="actu-visuel">@Cadran.Svg("Titane", "actu3", titre: "Cadran titane de la collection Sportive")</div>
+        <div class="actu-texte">
+            <h3>Nos boutiques vous accueillent</h3>
+            <p>Essayez nos modèles, déposez votre montre pour l'atelier ou préparez votre devis avec un conseiller, sur rendez-vous ou sans.</p>
+            <a asp-controller="Entreprise" asp-action="Index">Notre entreprise</a>
+        </div>
+    </article>
 </section>

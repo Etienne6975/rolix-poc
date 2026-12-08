@@ -1,0 +1,26 @@
+@{ ViewData["Title"] = "Mon compte"; }
+
+<div class="conteneur page">
+    <header class="page-entete">
+        <h1>Mon compte</h1>
+        <p class="chapo">Tous les services liés à votre montre ROLIX. Votre numéro de demande et votre e-mail suffisent pour suivre un dossier.</p>
+    </header>
+
+    <ul class="espace">
+        <li>
+            <h2>Suivre ma demande</h2>
+            <p>Où en est votre montre à l'atelier : prise en charge, étape en cours.</p>
+            <a class="bouton" asp-controller="Service" asp-action="Suivi">Suivre ma demande</a>
+        </li>
+        <li>
+            <h2>Garantie et réparation</h2>
+            <p>Déclarez un retour sous garantie, une réparation, une révision ou une réclamation.</p>
+            <a class="bouton bouton-discret" asp-controller="Service" asp-action="Index">Faire une demande</a>
+        </li>
+        <li>
+            <h2>Demander un devis</h2>
+            <p>Un modèle vous intéresse ? Un conseiller vous recontacte avec un devis.</p>
+            <a class="bouton bouton-discret" asp-controller="Devis" asp-action="Index">Demander un devis</a>
+        </li>
+    </ul>
+</div>
