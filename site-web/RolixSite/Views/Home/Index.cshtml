@@ -1,11 +1,10 @@
 ﻿@{
     var collections = (IReadOnlyList<Collection>)ViewBag.Collections;
     var montres = (IReadOnlyList<Montre>)ViewBag.Montres;
-    // Nos nouveautés : trois produits mis à la une, un par collection, sinon les trois premiers du catalogue.
-    var une = collections
-        .Select(c => montres.FirstOrDefault(m => m.CollectionId == c.Id))
-        .Where(m => m is not null).Cast<Montre>().Take(3).ToList();
-    if (une.Count < 3) une = une.Concat(montres.Except(une)).Take(3).ToList();
+    // Nos nouveautés : les dernières montres ajoutées au catalogue du CRM (les plus chères d'abord à date égale).
+    var nouveautes = montres
+        .OrderByDescending(m => m.AjouteeLe ?? DateTime.MinValue).ThenByDescending(m => m.Prix)
+        .Take(8).ToList();
     var geneveLac = montres.FirstOrDefault(m => m.Reference == "RLX-LIM-002");
 }
 
@@ -29,15 +28,23 @@
     <p class="alerte conteneur">Le catalogue est momentanément indisponible. Réessayez dans quelques minutes.</p>
 }
 
-@if (une.Count > 0)
+@if (nouveautes.Count > 0)
 {
     <section class="conteneur nouveautes" aria-labelledby="titre-nouveautes">
         <div class="section-tete">
             <h2 id="titre-nouveautes">Nos nouveautés</h2>
-            <a asp-controller="Montres" asp-action="Index">Tous nos produits</a>
+            <div class="carrousel-nav">
+                <button type="button" class="carrousel-btn" data-carrousel-precedent aria-controls="piste-nouveautes" aria-label="Montres précédentes">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+                </button>
+                <button type="button" class="carrousel-btn" data-carrousel-suivant aria-controls="piste-nouveautes" aria-label="Montres suivantes">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                </button>
+                <a asp-controller="Montres" asp-action="Index">Tous nos produits</a>
+            </div>
         </div>
-        <ul class="grille-montres grille-une">
-            @foreach (var m in une)
+        <ul id="piste-nouveautes" class="grille-montres carrousel" data-carrousel tabindex="0" aria-label="Nos nouveautés, faire défiler horizontalement">
+            @foreach (var m in nouveautes)
             {
                 <partial name="_CarteMontre" model="m" />
             }

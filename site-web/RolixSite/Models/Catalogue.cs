@@ -21,6 +21,21 @@ public record Montre(
     public string? PhotoVersion { get; init; }
 
     public bool APhoto => PhotoVersion is not null;
+
+    // Fiche technique, organisée comme celles des horlogers (mouvement, boîtier, bracelet).
+    public string? Calibre { get; init; }
+    public string? TypeMouvement { get; init; }
+    public int? Frequence { get; init; }
+    public int? Rubis { get; init; }
+    public string? Fonctions { get; init; }
+    public decimal? Epaisseur { get; init; }
+    public string? Verre { get; init; }
+    public string? FondBoitier { get; init; }
+    public string? Bracelet { get; init; }
+    public string? Fermoir { get; init; }
+
+    /// <summary>Date d'ajout au catalogue : les plus récentes sont les nouveautés.</summary>
+    public DateTime? AjouteeLe { get; init; }
 }
 
 /// <summary>Paramètres du partiel _VisuelMontre (photo ou cadran).</summary>

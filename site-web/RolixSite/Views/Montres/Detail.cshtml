@@ -21,13 +21,51 @@
                 <p class="chapo">@Model.Description</p>
             }
 
-            <dl class="caracteristiques">
-                <div><dt>Mouvement</dt><dd>@(Model.Mouvement ?? "Non communiqué")</dd></div>
-                <div><dt>Boîtier</dt><dd>@(Model.Materiau ?? "Non communiqué")</dd></div>
-                <div><dt>Diamètre</dt><dd>@(Model.Diametre is int d ? $"{d} mm" : "Non communiqué")</dd></div>
-                <div><dt>Étanchéité</dt><dd>@(Model.Etancheite is int e ? $"{e} m" : "Non communiqué")</dd></div>
-                <div><dt>Réserve de marche</dt><dd>@(Model.ReserveMarche is int r ? $"{r} heures" : "Non communiqué")</dd></div>
-            </dl>
+            @{
+                var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-CH");
+                // Fiche technique au format des horlogers : mouvement, boîtier, bracelet. Une ligne vide n'est pas affichée.
+                var groupes = new (string Titre, (string Libelle, string? Valeur)[] Lignes)[]
+                {
+                    ("Mouvement", new (string, string?)[]
+                    {
+                        ("Numéro de calibre", Model.Calibre),
+                        ("Type de mouvement", Model.TypeMouvement ?? Model.Mouvement),
+                        ("Réserve de marche", Model.ReserveMarche is int r ? $"Environ {r} heures" : null),
+                        ("Fréquence", Model.Frequence is int f ? $"{f.ToString("N0", fr)} alternances par heure ({f / 7200m:0.#} Hz)" : null),
+                        ("Nombre de rubis", Model.Rubis?.ToString()),
+                        ("Fonctions", Model.Fonctions),
+                    }),
+                    ("Boîtier", new (string, string?)[]
+                    {
+                        ("Matériau", Model.Materiau),
+                        ("Dimensions", Model.Diametre is int d
+                            ? $"Diamètre {d} mm" + (Model.Epaisseur is decimal ep ? $", épaisseur {ep.ToString("0.#", fr)} mm" : "")
+                            : null),
+                        ("Verre", Model.Verre),
+                        ("Fond de boîtier", Model.FondBoitier),
+                        ("Étanchéité", Model.Etancheite is int e ? $"{e} m ({e / 10} bar)" : null),
+                    }),
+                    ("Bracelet", new (string, string?)[]
+                    {
+                        ("Bracelet", Model.Bracelet),
+                        ("Fermoir", Model.Fermoir),
+                    }),
+                };
+            }
+            <div class="fiche-technique">
+                @foreach (var (titre, lignes) in groupes)
+                {
+                    var remplies = lignes.Where(l => !string.IsNullOrWhiteSpace(l.Valeur)).ToList();
+                    if (remplies.Count == 0) { continue; }
+                    <h2 class="fiche-groupe">@titre</h2>
+                    <dl class="caracteristiques">
+                        @foreach (var (libelle, valeur) in remplies)
+                        {
+                            <div><dt>@libelle</dt><dd>@valeur</dd></div>
+                        }
+                    </dl>
+                }
+            </div>
 
             <div class="actions">
                 <a class="bouton" asp-controller="Devis" asp-action="Index" asp-route-montre="@Model.Id">Demander un devis pour cette montre</a>

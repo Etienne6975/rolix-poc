@@ -36,7 +36,9 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
             // (exclut les prestations comme la révision).
             var rows = await dv.GetListAsync(
                 "products?$select=productid,name,productnumber,price,description,_rlx_collectionid_value," +
-                "rlx_mouvement,rlx_materiau,rlx_diametre,rlx_etancheite,rlx_reservemarche,rlx_photo_timestamp" +
+                "rlx_mouvement,rlx_materiau,rlx_diametre,rlx_etancheite,rlx_reservemarche,rlx_photo_timestamp," +
+                "rlx_calibre,rlx_typemouvement,rlx_frequence,rlx_rubis,rlx_fonctions,rlx_epaisseur,rlx_verre," +
+                "rlx_fondboitier,rlx_bracelet,rlx_fermoir,createdon" +
                 "&$filter=statecode eq 0 and rlx_mouvement ne null&$orderby=price desc", ct);
             return rows.Select(ToMontre).ToList();
         })!;
@@ -59,6 +61,17 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
         // L'horodatage change à chaque nouvelle photo : il sert de version dans l'adresse de l'image.
         PhotoVersion = r.TryGetProperty("rlx_photo_timestamp", out var t) && t.ValueKind == JsonValueKind.Number
             ? t.GetRawText() : null,
+        Calibre = r.Str("rlx_calibre"),
+        TypeMouvement = r.Str("rlx_typemouvement"),
+        Frequence = r.Int("rlx_frequence"),
+        Rubis = r.Int("rlx_rubis"),
+        Fonctions = r.Str("rlx_fonctions"),
+        Epaisseur = r.Dec("rlx_epaisseur"),
+        Verre = r.Str("rlx_verre"),
+        FondBoitier = r.Str("rlx_fondboitier"),
+        Bracelet = r.Str("rlx_bracelet"),
+        Fermoir = r.Str("rlx_fermoir"),
+        AjouteeLe = DateTime.TryParse(r.Str("createdon"), out var cree) ? cree : null,
     };
 
     public Task<byte[]?> GetPhotoAsync(Guid montreId, CancellationToken ct = default) =>

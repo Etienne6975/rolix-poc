@@ -51,3 +51,27 @@
     bouton.setAttribute("aria-expanded", String(ouvert));
   });
 })();
+
+// Carrousel des nouveautés : les boutons font défiler d'une carte, et se désactivent aux extrémités.
+(() => {
+  for (const piste of document.querySelectorAll("[data-carrousel]")) {
+    const section = piste.closest("section");
+    const prec = section?.querySelector("[data-carrousel-precedent]");
+    const suiv = section?.querySelector("[data-carrousel-suivant]");
+    if (!prec || !suiv) continue;
+    const pas = () => {
+      const carte = piste.querySelector("li");
+      const ecart = parseFloat(getComputedStyle(piste).columnGap) || 0;
+      return carte ? carte.getBoundingClientRect().width + ecart : piste.clientWidth;
+    };
+    const maj = () => {
+      prec.disabled = piste.scrollLeft <= 2;
+      suiv.disabled = piste.scrollLeft + piste.clientWidth >= piste.scrollWidth - 2;
+    };
+    prec.addEventListener("click", () => piste.scrollBy({ left: -pas() }));
+    suiv.addEventListener("click", () => piste.scrollBy({ left: pas() }));
+    piste.addEventListener("scroll", maj, { passive: true });
+    window.addEventListener("resize", maj);
+    maj();
+  }
+})();
