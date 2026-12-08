@@ -4,6 +4,7 @@
         <span class="montre-cadran@(Model.APhoto ? " avec-photo" : "")">@await Html.PartialAsync("_VisuelMontre", new VisuelMontre(Model, "c" + Model.Id.ToString("N"), false, "(max-width: 640px) 90vw, 22rem"))</span>
         <span class="montre-nom">@Model.Nom</span>
         <span class="montre-meta">@Model.Materiau, @Model.Diametre mm</span>
-        <span class="montre-prix">@Model.PrixAffiche</span>
+        @* Le prix n'est affiché que sur la fiche de la montre. *@
+        <span class="montre-voir">Découvrir</span>
     </a>
 </li>

@@ -431,3 +431,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .carrousel-nav a { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .carrousel { scroll-behavior: auto; } }
+
+/* Cartes : pas de prix dans les listes, invitation à ouvrir la fiche */
+.montre-voir { margin-top: .4rem; font-size: .9rem; color: var(--encre-douce); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--filet); }
+.montre-lien:hover .montre-voir { color: var(--encre); text-decoration-color: var(--laiton); }
