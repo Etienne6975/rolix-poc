@@ -1,4 +1,4 @@
-@model DemandeSavForm
+﻿@model DemandeSavForm
 @{
     ViewData["Title"] = "Service après-vente";
     var montres = (IReadOnlyList<Montre>)ViewBag.Montres;
@@ -15,7 +15,7 @@
     <header class="page-entete">
         <h1>Service après-vente</h1>
         <p class="chapo">Décrivez votre demande. Notre équipe qualité l'étudie et vous répond sous 2 jours ouvrés. Vous recevez un numéro pour suivre la réparation étape par étape.</p>
-        <p>Vous avez déjà fait une demande ? <a asp-action="Suivi">Suivez-la ici.</a></p>
+        <p>Vous avez déjà fait une demande ? <a asp-controller="Compte" asp-action="Index">Retrouvez-la dans Mon compte.</a></p>
     </header>
 
     <form method="post" class="formulaire" novalidate>
@@ -75,26 +75,11 @@
         </div>
 
         <h2 class="sous-titre">Vos coordonnées</h2>
-        <div class="champs-2">
+        <div class="client-identite">
+            <p>Demande au nom de <strong>@User.Identity!.Name</strong> (@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value).
+                Elle sera reliée à votre compte.</p>
             <div class="champ">
-                <label asp-for="Prenom"></label>
-                <input asp-for="Prenom" autocomplete="given-name" />
-                <span asp-validation-for="Prenom" class="erreur"></span>
-            </div>
-            <div class="champ">
-                <label asp-for="Nom"></label>
-                <input asp-for="Nom" autocomplete="family-name" />
-                <span asp-validation-for="Nom" class="erreur"></span>
-            </div>
-        </div>
-        <div class="champs-2">
-            <div class="champ">
-                <label asp-for="Email"></label>
-                <input asp-for="Email" type="email" autocomplete="email" />
-                <span asp-validation-for="Email" class="erreur"></span>
-            </div>
-            <div class="champ">
-                <label asp-for="Telephone"></label>
+                <label asp-for="Telephone">Téléphone pour vous joindre</label>
                 <input asp-for="Telephone" type="tel" autocomplete="tel" />
                 <span asp-validation-for="Telephone" class="erreur"></span>
             </div>

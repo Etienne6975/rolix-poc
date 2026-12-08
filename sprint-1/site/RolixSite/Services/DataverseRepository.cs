@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using RolixSite.Models;
 
@@ -68,7 +68,7 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache) : IRoli
                 r.Str("emailaddress"))).ToList();
         })!;
 
-    public async Task CreerDemandeDevisAsync(DemandeDevisForm f, CancellationToken ct = default)
+    public async Task CreerDemandeDevisAsync(DemandeDevisForm f, Guid contactId, CancellationToken ct = default)
     {
         var montres = await GetMontresAsync(ct);
         var montre = montres.FirstOrDefault(m => m.Id == f.MontreId);
@@ -82,13 +82,13 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache) : IRoli
             ["telephone1"] = f.Telephone,
             ["description"] = f.Message,
             ["leadsourcecode"] = Choix.SourceProspectWeb,
+            ["parentcontactid@odata.bind"] = $"/contacts({contactId})",
             ["rlx_ProduitSouhaite@odata.bind"] = f.MontreId is null ? null : $"/products({f.MontreId})",
         }, "leadid", ct);
     }
 
-    public async Task<string> CreerDemandeSavAsync(DemandeSavForm f, CancellationToken ct = default)
+    public async Task<string> CreerDemandeSavAsync(DemandeSavForm f, Guid contactId, CancellationToken ct = default)
     {
-        var contactId = await TrouverOuCreerContactAsync(f, ct);
         var montres = await GetMontresAsync(ct);
         var montre = montres.FirstOrDefault(m => m.Id == f.MontreId);
         var type = f.TypeDemande switch
@@ -115,43 +115,113 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache) : IRoli
         return created.Str("ticketnumber") ?? "";
     }
 
-    private async Task<Guid> TrouverOuCreerContactAsync(DemandeSavForm f, CancellationToken ct)
+    private const string ColonnesSuivi =
+        "ticketnumber,title,statecode,rlx_etapereparation,rlx_priseencharge,createdon,_productid_value";
+
+    private static SuiviResultat ToSuivi(JsonElement r) => new(
+        r.Str("ticketnumber") ?? "",
+        r.Str("title") ?? "",
+        r.Formatted("_productid_value"),
+        Date(r),
+        r.Int("statecode") is int s && s != 0,
+        r.Int("rlx_priseencharge"),
+        r.Int("rlx_etapereparation"));
+
+    private static DateTime Date(JsonElement r) =>
+        DateTime.TryParse(r.Str("createdon"), out var d) ? d.ToLocalTime() : DateTime.Today;
+
+    public async Task<SuiviResultat?> GetSuiviAsync(string numero, Guid contactId, CancellationToken ct = default)
     {
-        var existing = await dv.GetListAsync(
-            $"contacts?$select=contactid&$filter=emailaddress1 eq {DataverseClient.Quote(f.Email.Trim())} and statecode eq 0&$top=1", ct);
-        if (existing.Count > 0) return existing[0].Id("contactid")!.Value;
+        var rows = await dv.GetListAsync(
+            $"incidents?$select={ColonnesSuivi}" +
+            $"&$filter=ticketnumber eq {DataverseClient.Quote(numero.Trim().ToUpperInvariant())} and _customerid_value eq {contactId}&$top=1", ct);
+        return rows.Count == 0 ? null : ToSuivi(rows[0]);
+    }
+
+    // ---- Comptes clients ----
+
+    private const string ColonnesContact = "contactid,firstname,lastname,emailaddress1,telephone1,rlx_motdepassesite";
+
+    private static ClientCompte ToClient(JsonElement r) => new(
+        r.Id("contactid")!.Value, r.Str("firstname") ?? "", r.Str("lastname") ?? "",
+        r.Str("emailaddress1") ?? "", r.Str("telephone1"), r.Str("rlx_motdepassesite"));
+
+    public async Task<ClientCompte?> TrouverClientAsync(string email, CancellationToken ct = default)
+    {
+        // Priorité à la fiche qui a déjà un compte, si l'e-mail est en double dans le CRM.
+        var rows = await dv.GetListAsync(
+            $"contacts?$select={ColonnesContact}&$filter=emailaddress1 eq {DataverseClient.Quote(email.Trim())} and statecode eq 0" +
+            "&$orderby=rlx_comptesiteweb desc,createdon asc&$top=1", ct);
+        return rows.Count == 0 ? null : ToClient(rows[0]);
+    }
+
+    public async Task<ClientCompte?> GetClientAsync(Guid contactId, CancellationToken ct = default)
+    {
+        var rows = await dv.GetListAsync($"contacts?$select={ColonnesContact}&$filter=contactid eq {contactId} and statecode eq 0", ct);
+        return rows.Count == 0 ? null : ToClient(rows[0]);
+    }
+
+    public async Task<ClientCompte> CreerCompteAsync(InscriptionForm f, string empreinte, CancellationToken ct = default)
+    {
+        var existant = await TrouverClientAsync(f.Email, ct);
+        if (existant?.EmpreinteMotDePasse is not null) throw new CompteExistantException();
+
+        if (existant is not null)
+        {
+            // Le client est déjà connu du CRM (achat en boutique, demande SAV…) : on relie le compte à sa fiche.
+            await dv.UpdateAsync("contacts", existant.ContactId, new Dictionary<string, object?>
+            {
+                ["rlx_motdepassesite"] = empreinte,
+                ["rlx_comptesiteweb"] = true,
+                ["telephone1"] = existant.Telephone ?? f.Telephone,
+            }, ct);
+            return existant with { EmpreinteMotDePasse = empreinte, Telephone = existant.Telephone ?? f.Telephone };
+        }
 
         var created = await dv.CreateAsync("contacts", new Dictionary<string, object?>
         {
-            ["firstname"] = f.Prenom,
-            ["lastname"] = f.Nom,
+            ["firstname"] = f.Prenom.Trim(),
+            ["lastname"] = f.Nom.Trim(),
             ["emailaddress1"] = f.Email.Trim(),
             ["telephone1"] = f.Telephone,
-        }, "contactid", ct);
-        return created.Id("contactid")!.Value;
+            ["rlx_motdepassesite"] = empreinte,
+            ["rlx_comptesiteweb"] = true,
+        }, ColonnesContact, ct);
+        return ToClient(created);
     }
 
-    public async Task<SuiviResultat?> GetSuiviAsync(string numero, string email, CancellationToken ct = default)
+    public Task EnregistrerConnexionAsync(Guid contactId, CancellationToken ct = default) =>
+        dv.UpdateAsync("contacts", contactId, new Dictionary<string, object?>
+        {
+            ["rlx_derniereconnexionsite"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+        }, ct);
+
+    public async Task<EspaceClient> GetEspaceClientAsync(Guid contactId, CancellationToken ct = default)
     {
-        var rows = await dv.GetListAsync(
-            "incidents?$select=ticketnumber,title,statecode,rlx_etapereparation,rlx_priseencharge,createdon,_productid_value" +
-            $"&$filter=ticketnumber eq {DataverseClient.Quote(numero.Trim().ToUpperInvariant())}" +
-            "&$expand=customerid_contact($select=emailaddress1)&$top=1", ct);
-        if (rows.Count == 0) return null;
+        var client = await GetClientAsync(contactId, ct) ?? throw new DataverseException("Fiche contact introuvable.");
+        var parClient = $"_customerid_value eq {contactId}";
 
-        var r = rows[0];
-        var emailClient = r.TryGetProperty("customerid_contact", out var c) && c.ValueKind == JsonValueKind.Object
-            ? c.Str("emailaddress1") : null;
-        // On ne révèle rien si l'e-mail ne correspond pas.
-        if (!string.Equals(emailClient?.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase)) return null;
+        var sav = dv.GetListAsync($"incidents?$select={ColonnesSuivi}&$filter={parClient}&$orderby=createdon desc", ct);
+        var leads = dv.GetListAsync(
+            $"leads?$select=subject,statuscode,createdon,_rlx_produitsouhaite_value&$filter=_parentcontactid_value eq {contactId}&$orderby=createdon desc", ct);
+        var devis = dv.GetListAsync(
+            $"quotes?$select=quotenumber,name,statuscode,totalamount,createdon&$filter={parClient}&$orderby=createdon desc", ct);
+        var commandes = dv.GetListAsync(
+            $"salesorders?$select=ordernumber,name,statuscode,totalamount,createdon&$filter={parClient}&$orderby=createdon desc", ct);
+        var factures = dv.GetListAsync(
+            $"invoices?$select=invoicenumber,name,statuscode,totalamount,createdon&$filter={parClient}&$orderby=createdon desc", ct);
+        await Task.WhenAll(sav, leads, devis, commandes, factures);
 
-        return new SuiviResultat(
-            r.Str("ticketnumber") ?? numero,
-            r.Str("title") ?? "",
-            r.Formatted("_productid_value"),
-            DateTime.TryParse(r.Str("createdon"), out var d) ? d : DateTime.Today,
-            r.Int("statecode") is int s && s != 0,
-            r.Int("rlx_priseencharge"),
-            r.Int("rlx_etapereparation"));
+        static List<DocumentClient> Docs(List<JsonElement> rows, string colNumero) => rows.Select(r => new DocumentClient(
+            r.Str(colNumero) ?? "", r.Str("name") ?? "", r.Formatted("statuscode"), r.Formatted("totalamount"), Date(r))).ToList();
+
+        return new EspaceClient(
+            client,
+            sav.Result.Select(ToSuivi).ToList(),
+            leads.Result.Select(r => new DemandeDevisClient(r.Str("subject") ?? "", r.Formatted("_rlx_produitsouhaite_value"),
+                r.Formatted("statuscode"), Date(r))).ToList(),
+            Docs(devis.Result, "quotenumber"),
+            Docs(commandes.Result, "ordernumber"),
+            Docs(factures.Result, "invoicenumber"));
     }
 }

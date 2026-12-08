@@ -1,4 +1,5 @@
-using System.Globalization;
+﻿using System.Globalization;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
 using RolixSite.Options;
@@ -8,6 +9,20 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddMemoryCache();
+
+// Comptes clients : cookie de session, la fiche contact du CRM porte le compte.
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.LoginPath = "/Compte/Connexion";
+        o.LogoutPath = "/Compte/Deconnexion";
+        o.Cookie.Name = "rolix.client";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax;
+        o.ExpireTimeSpan = TimeSpan.FromDays(14);
+        o.SlidingExpiration = true;
+    });
+builder.Services.AddAuthorization();
 builder.Services.Configure<DataverseOptions>(builder.Configuration.GetSection(DataverseOptions.Section));
 
 // Dataverse si la connexion est configurée, sinon données de démonstration.
@@ -54,6 +69,8 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/Home/Introuvable");
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/favicon.ico", () => Results.Redirect("/favicon.svg", permanent: true));
 app.MapControllerRoute("montre", "montres/{id:guid}", new { controller = "Montres", action = "Detail" });

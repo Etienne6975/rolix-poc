@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace RolixSite.Models;
 
@@ -85,13 +85,8 @@ public class DemandeSavForm
 public class SuiviForm
 {
     [Display(Name = "Numéro de demande")]
-    [Required(ErrorMessage = "Indiquez le numéro reçu lors de votre demande.")]
+    [Required(ErrorMessage = "Indiquez le numéro de votre demande.")]
     public string Numero { get; set; } = "";
-
-    [Display(Name = "E-mail utilisé pour la demande")]
-    [Required(ErrorMessage = "Indiquez l'e-mail utilisé lors de votre demande.")]
-    [EmailAddress(ErrorMessage = "Cette adresse e-mail n'est pas valide.")]
-    public string Email { get; set; } = "";
 }
 
 public record SuiviResultat(

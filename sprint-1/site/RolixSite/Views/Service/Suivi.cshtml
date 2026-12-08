@@ -1,4 +1,4 @@
-@model SuiviForm
+﻿@model SuiviForm
 @{
     ViewData["Title"] = "Suivre ma demande";
     var r = ViewBag.Resultat as SuiviResultat;
@@ -8,23 +8,16 @@
 <div class="conteneur page page-formulaire">
     <header class="page-entete">
         <h1>Suivre ma demande</h1>
-        <p class="chapo">Saisissez le numéro reçu lors de votre demande et l'e-mail que vous aviez indiqué.</p>
+        <p class="chapo">Saisissez le numéro de votre demande. Toutes vos demandes sont aussi listées dans <a asp-controller="Compte" asp-action="Index">Mon compte</a>.</p>
     </header>
 
     <div>
         <form method="post" class="formulaire formulaire-court" novalidate>
             <div asp-validation-summary="ModelOnly" class="alerte" role="alert"></div>
-            <div class="champs-2">
-                <div class="champ">
-                    <label asp-for="Numero"></label>
-                    <input asp-for="Numero" placeholder="CAS-01234-ABCDEF" autocomplete="off" />
-                    <span asp-validation-for="Numero" class="erreur"></span>
-                </div>
-                <div class="champ">
-                    <label asp-for="Email"></label>
-                    <input asp-for="Email" type="email" autocomplete="email" />
-                    <span asp-validation-for="Email" class="erreur"></span>
-                </div>
+            <div class="champ">
+                <label asp-for="Numero"></label>
+                <input asp-for="Numero" placeholder="CAS-01234-ABCDEF" autocomplete="off" />
+                <span asp-validation-for="Numero" class="erreur"></span>
             </div>
             <button type="submit" class="bouton">Afficher le suivi</button>
         </form>

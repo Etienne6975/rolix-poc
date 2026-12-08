@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RolixSite.Models;
 using RolixSite.Services;
@@ -6,8 +7,9 @@ namespace RolixSite.Controllers;
 
 /// <summary>
 /// US-07 : retour sous garantie / demande SAV en ligne, et suivi de la demande.
-/// La demande arrive dans le CRM avec la prise en charge "À valider" (US-30).
+/// La demande arrive dans le CRM avec la prise en charge "À valider" (US-30), reliée à la fiche contact du client connecté.
 /// </summary>
+[Authorize]
 public class ServiceController(IRolixRepository repo, ILogger<ServiceController> logger) : Controller
 {
     private async Task ChargerListesAsync(CancellationToken ct)
@@ -20,7 +22,9 @@ public class ServiceController(IRolixRepository repo, ILogger<ServiceController>
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         await ChargerListesAsync(ct);
-        return View(new DemandeSavForm());
+        var form = new DemandeSavForm();
+        await RemplirClientAsync(form, ct);
+        return View(form);
     }
 
     [HttpPost]
@@ -29,6 +33,9 @@ public class ServiceController(IRolixRepository repo, ILogger<ServiceController>
     {
         await ChargerListesAsync(ct);
         if (!string.IsNullOrEmpty(form.SiteWeb)) return RedirectToAction(nameof(Index));
+        await RemplirClientAsync(form, ct);
+        ModelState.Clear();
+        TryValidateModel(form);
         if (form.TypeDemande is not (Choix.TypeGarantie or Choix.TypeReparation or Choix.TypeRevision))
             ModelState.AddModelError(nameof(form.TypeDemande), "Choisissez un type de demande.");
         if (form.DateAchat > DateTime.Today)
@@ -37,9 +44,8 @@ public class ServiceController(IRolixRepository repo, ILogger<ServiceController>
 
         try
         {
-            var numero = await repo.CreerDemandeSavAsync(form, ct);
+            var numero = await repo.CreerDemandeSavAsync(form, User.ContactId()!.Value, ct);
             TempData["Numero"] = numero;
-            TempData["Email"] = form.Email;
             return RedirectToAction(nameof(Enregistree));
         }
         catch (Exception ex)
@@ -54,18 +60,28 @@ public class ServiceController(IRolixRepository repo, ILogger<ServiceController>
         TempData.Peek("Numero") is null ? RedirectToAction(nameof(Index)) : View();
 
     [HttpGet]
-    public IActionResult Suivi(string? numero) => View(new SuiviForm { Numero = numero ?? "" });
+    public async Task<IActionResult> Suivi(string? numero, CancellationToken ct)
+    {
+        var form = new SuiviForm { Numero = numero ?? "" };
+        if (!string.IsNullOrWhiteSpace(numero)) await ChercherAsync(form, ct);
+        return View(form);
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Suivi(SuiviForm form, CancellationToken ct)
     {
-        if (!ModelState.IsValid) return View(form);
+        if (ModelState.IsValid) await ChercherAsync(form, ct);
+        return View(form);
+    }
+
+    private async Task ChercherAsync(SuiviForm form, CancellationToken ct)
+    {
         try
         {
-            var resultat = await repo.GetSuiviAsync(form.Numero, form.Email, ct);
+            var resultat = await repo.GetSuiviAsync(form.Numero, User.ContactId()!.Value, ct);
             if (resultat is null)
-                ModelState.AddModelError("", "Aucune demande ne correspond à ce numéro et à cet e-mail. Vérifiez le numéro reçu lors de votre demande.");
+                ModelState.AddModelError("", "Aucune de vos demandes ne porte ce numéro. Retrouvez toutes vos demandes dans Mon compte.");
             ViewBag.Resultat = resultat;
         }
         catch (Exception ex)
@@ -73,6 +89,14 @@ public class ServiceController(IRolixRepository repo, ILogger<ServiceController>
             logger.LogError(ex, "Suivi de demande");
             ModelState.AddModelError("", "Le suivi est momentanément indisponible. Réessayez dans quelques minutes.");
         }
-        return View(form);
+    }
+
+    /// <summary>Les coordonnées viennent du compte : le client ne les ressaisit pas.</summary>
+    private async Task RemplirClientAsync(DemandeSavForm form, CancellationToken ct)
+    {
+        var c = await repo.GetClientAsync(User.ContactId()!.Value, ct);
+        if (c is null) return;
+        (form.Prenom, form.Nom, form.Email) = (c.Prenom, c.Nom, c.Email);
+        form.Telephone ??= c.Telephone;
     }
 }

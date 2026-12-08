@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Globalization;
 using RolixSite.Models;
 
@@ -37,13 +37,24 @@ public class DemoRepository : IRolixRepository
         new(Guid.Parse("20000000-0000-0000-0000-000000000002"), "Boutique Lausagne", null, null, null, null),
     ];
 
-    private static readonly ConcurrentDictionary<string, (string Email, SuiviResultat Suivi)> Demandes = new(
-        new Dictionary<string, (string, SuiviResultat)>
+    // Compte de démonstration : demo@rolix.ch / Rolix2026!
+    private static readonly Guid DemoContact = Guid.Parse("00000000-0000-0000-0000-0000000000d1");
+
+    private static readonly ConcurrentDictionary<string, ClientCompte> Comptes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["demo@rolix.ch"] = new ClientCompte(DemoContact, "Julien", "Perret", "demo@rolix.ch", "+41 22 000 00 00",
+            MotDePasse.Empreinte("Rolix2026!")),
+    };
+
+    private static readonly ConcurrentDictionary<string, (Guid Contact, SuiviResultat Suivi)> Demandes = new(
+        new Dictionary<string, (Guid, SuiviResultat)>
         {
-            ["CAS-DEMO-0001"] = ("demo@rolix.ch", new SuiviResultat("CAS-DEMO-0001",
+            ["CAS-DEMO-0001"] = (DemoContact, new SuiviResultat("CAS-DEMO-0001",
                 "Réparation - Sport Chrono Racing Titane (RLX-C7-04812)", "Sport Chrono Racing Titane",
                 DateTime.Today.AddDays(-12), false, Choix.PriseEnChargeAcceptee, 721000003)),
         });
+
+    private static readonly ConcurrentBag<(Guid Contact, DemandeDevisClient Demande)> DemandesDevis = [];
 
     private static int _compteur = 1;
 
@@ -64,22 +75,55 @@ public class DemoRepository : IRolixRepository
     public Task<IReadOnlyList<Boutique>> GetBoutiquesAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Boutique>>(Boutiques);
 
-    public Task CreerDemandeDevisAsync(DemandeDevisForm form, CancellationToken ct = default) => Task.CompletedTask;
+    public Task CreerDemandeDevisAsync(DemandeDevisForm f, Guid contactId, CancellationToken ct = default)
+    {
+        var montre = Montres.FirstOrDefault(m => m.Id == f.MontreId);
+        DemandesDevis.Add((contactId, new DemandeDevisClient($"Demande de devis web - {montre?.Nom ?? "montre ROLIX"}",
+            montre?.Nom, "Nouveau", DateTime.Now)));
+        return Task.CompletedTask;
+    }
 
-    public Task<string> CreerDemandeSavAsync(DemandeSavForm f, CancellationToken ct = default)
+    public Task<string> CreerDemandeSavAsync(DemandeSavForm f, Guid contactId, CancellationToken ct = default)
     {
         var numero = $"CAS-DEMO-{Interlocked.Increment(ref _compteur):D4}";
         var montre = Montres.FirstOrDefault(m => m.Id == f.MontreId);
-        Demandes[numero] = (f.Email.Trim(), new SuiviResultat(numero, $"Demande - {montre?.Nom}", montre?.Nom,
-            DateTime.Today, false, Choix.PriseEnChargeAValider, Choix.Etapes[0].Valeur));
+        // Même règle que le CRM : une montre de plus de 10 000 est toujours prise en charge.
+        var priseEnCharge = montre?.Prix > 10000 ? Choix.PriseEnChargeAcceptee : Choix.PriseEnChargeAValider;
+        Demandes[numero] = (contactId, new SuiviResultat(numero, $"Demande - {montre?.Nom}", montre?.Nom,
+            DateTime.Now, false, priseEnCharge, Choix.Etapes[0].Valeur));
         return Task.FromResult(numero);
     }
 
-    public Task<SuiviResultat?> GetSuiviAsync(string numero, string email, CancellationToken ct = default)
+    public Task<SuiviResultat?> GetSuiviAsync(string numero, Guid contactId, CancellationToken ct = default) =>
+        Task.FromResult(Demandes.TryGetValue(numero.Trim().ToUpperInvariant(), out var d) && d.Contact == contactId
+            ? d.Suivi : null);
+
+    public Task<ClientCompte?> TrouverClientAsync(string email, CancellationToken ct = default) =>
+        Task.FromResult(Comptes.TryGetValue(email.Trim(), out var c) ? c : null);
+
+    public Task<ClientCompte?> GetClientAsync(Guid contactId, CancellationToken ct = default) =>
+        Task.FromResult(Comptes.Values.FirstOrDefault(c => c.ContactId == contactId));
+
+    public Task<ClientCompte> CreerCompteAsync(InscriptionForm f, string empreinte, CancellationToken ct = default)
     {
-        if (Demandes.TryGetValue(numero.Trim().ToUpperInvariant(), out var d) &&
-            string.Equals(d.Email, email.Trim(), StringComparison.OrdinalIgnoreCase))
-            return Task.FromResult<SuiviResultat?>(d.Suivi);
-        return Task.FromResult<SuiviResultat?>(null);
+        var client = new ClientCompte(Guid.NewGuid(), f.Prenom.Trim(), f.Nom.Trim(), f.Email.Trim(), f.Telephone, empreinte);
+        if (!Comptes.TryAdd(client.Email, client)) throw new CompteExistantException();
+        return Task.FromResult(client);
+    }
+
+    public Task EnregistrerConnexionAsync(Guid contactId, CancellationToken ct = default) => Task.CompletedTask;
+
+    public async Task<EspaceClient> GetEspaceClientAsync(Guid contactId, CancellationToken ct = default)
+    {
+        var client = await GetClientAsync(contactId, ct) ?? throw new InvalidOperationException("Compte introuvable.");
+        var demo = contactId == DemoContact;
+        var chf = (decimal v) => v.ToString("#,##0.00", CultureInfo.GetCultureInfo("fr-CH")) + " CHF";
+        return new EspaceClient(
+            client,
+            Demandes.Values.Where(d => d.Contact == contactId).Select(d => d.Suivi).OrderByDescending(d => d.CreeLe).ToList(),
+            DemandesDevis.Where(d => d.Contact == contactId).Select(d => d.Demande).OrderByDescending(d => d.Date).ToList(),
+            demo ? [new DocumentClient("QUO-DEMO-01", "Chrono Racing - M. Perret", "Actif", chf(18900), DateTime.Today.AddDays(-30))] : [],
+            demo ? [new DocumentClient("ORD-DEMO-01", "Chrono Racing - M. Perret", "Exécutée", chf(18900), DateTime.Today.AddDays(-25))] : [],
+            demo ? [new DocumentClient("INV-DEMO-01", "Chrono Racing - M. Perret", "Payée", chf(18900), DateTime.Today.AddDays(-24))] : []);
     }
 }

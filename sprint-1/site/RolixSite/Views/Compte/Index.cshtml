@@ -1,26 +1,119 @@
-@{ ViewData["Title"] = "Mon compte"; }
+@model EspaceClient?
+@{
+    ViewData["Title"] = "Mon compte";
+    string PriseEnCharge(SuiviResultat d) => d.Cloturee ? "Terminée"
+        : d.PriseEnCharge == Choix.PriseEnChargeAcceptee ? (Choix.Etapes.FirstOrDefault(e => e.Valeur == d.Etape).Libelle ?? "Acceptée")
+        : d.PriseEnCharge == Choix.PriseEnChargeRefusee ? "Non prise en charge" : "En cours d'étude";
+}
 
 <div class="conteneur page">
-    <header class="page-entete">
-        <h1>Mon compte</h1>
-        <p class="chapo">Tous les services liés à votre montre ROLIX. Votre numéro de demande et votre e-mail suffisent pour suivre un dossier.</p>
+    <header class="page-entete compte-entete">
+        <div>
+            <h1>Mon compte</h1>
+            @if (Model is not null)
+            {
+                <p class="chapo">Bonjour @Model.Client.Prenom. @(TempData["Bienvenue"] is true ? "Votre compte est créé et relié à votre fiche client ROLIX." : "Voici tout ce qui concerne vos montres ROLIX.")</p>
+            }
+        </div>
+        <form method="post" asp-action="Deconnexion">
+            <button type="submit" class="bouton bouton-discret">Se déconnecter</button>
+        </form>
     </header>
 
-    <ul class="espace">
-        <li>
-            <h2>Suivre ma demande</h2>
-            <p>Où en est votre montre à l'atelier : prise en charge, étape en cours.</p>
-            <a class="bouton" asp-controller="Service" asp-action="Suivi">Suivre ma demande</a>
-        </li>
-        <li>
-            <h2>Garantie et réparation</h2>
-            <p>Déclarez un retour sous garantie, une réparation, une révision ou une réclamation.</p>
-            <a class="bouton bouton-discret" asp-controller="Service" asp-action="Index">Faire une demande</a>
-        </li>
-        <li>
-            <h2>Demander un devis</h2>
-            <p>Un modèle vous intéresse ? Un conseiller vous recontacte avec un devis.</p>
-            <a class="bouton bouton-discret" asp-controller="Devis" asp-action="Index">Demander un devis</a>
-        </li>
-    </ul>
+    @if (Model is null)
+    {
+        <p class="alerte">Votre espace est momentanément indisponible. Réessayez dans quelques minutes.</p>
+    }
+    else
+    {
+        <ul class="espace">
+            <li>
+                <h2>Garantie et réparation</h2>
+                <p>Déclarez un retour sous garantie, une réparation ou une révision.</p>
+                <a class="bouton" asp-controller="Service" asp-action="Index">Faire une demande</a>
+            </li>
+            <li>
+                <h2>Demander un devis</h2>
+                <p>Un modèle vous intéresse ? Un conseiller prépare votre devis.</p>
+                <a class="bouton bouton-discret" asp-controller="Devis" asp-action="Index">Demander un devis</a>
+            </li>
+            <li>
+                <h2>Mes coordonnées</h2>
+                <p>@Model.Client.NomComplet<br />@Model.Client.Email@if (Model.Client.Telephone is not null) {<br />@Model.Client.Telephone}</p>
+                <p class="note">Pour les modifier, contactez votre boutique.</p>
+            </li>
+        </ul>
+
+        <section class="bloc-compte" aria-labelledby="t-sav">
+            <h2 id="t-sav">Mes demandes SAV</h2>
+            @if (Model.DemandesSav.Count == 0)
+            {
+                <p class="vide-compte">Aucune demande. <a asp-controller="Service" asp-action="Index">Déclarer une demande</a></p>
+            }
+            else
+            {
+                <table class="tableau">
+                    <thead><tr><th scope="col">Numéro</th><th scope="col">Montre</th><th scope="col">Date</th><th scope="col">Où en est-elle ?</th></tr></thead>
+                    <tbody>
+                        @foreach (var d in Model.DemandesSav)
+                        {
+                            <tr>
+                                <td><a asp-controller="Service" asp-action="Suivi" asp-route-numero="@d.Numero">@d.Numero</a></td>
+                                <td>@(d.Montre ?? d.Titre)</td>
+                                <td>@d.CreeLe.ToString("d MMM yyyy")</td>
+                                <td>@PriseEnCharge(d)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        <section class="bloc-compte" aria-labelledby="t-devis">
+            <h2 id="t-devis">Mes devis</h2>
+            @if (Model.Devis.Count == 0 && Model.DemandesDevis.Count == 0)
+            {
+                <p class="vide-compte">Aucun devis pour l'instant. <a asp-controller="Devis" asp-action="Index">Demander un devis</a></p>
+            }
+            else
+            {
+                <table class="tableau">
+                    <thead><tr><th scope="col">Numéro</th><th scope="col">Objet</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col" class="num">Montant</th></tr></thead>
+                    <tbody>
+                        @foreach (var d in Model.Devis)
+                        {
+                            <tr><td>@d.Numero</td><td>@d.Nom</td><td>@d.Date.ToString("d MMM yyyy")</td><td>@d.Statut</td><td class="num">@d.Montant</td></tr>
+                        }
+                        @foreach (var d in Model.DemandesDevis)
+                        {
+                            <tr><td>Demande</td><td>@(d.Montre ?? d.Sujet)</td><td>@d.Date.ToString("d MMM yyyy")</td><td>En préparation</td><td class="num"></td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        @foreach (var (titre, docs) in new[] { ("Mes commandes", Model.Commandes), ("Mes factures", Model.Factures) })
+        {
+            <section class="bloc-compte">
+                <h2>@titre</h2>
+                @if (docs.Count == 0)
+                {
+                    <p class="vide-compte">Rien pour l'instant.</p>
+                }
+                else
+                {
+                    <table class="tableau">
+                        <thead><tr><th scope="col">Numéro</th><th scope="col">Objet</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col" class="num">Montant</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in docs)
+                            {
+                                <tr><td>@d.Numero</td><td>@d.Nom</td><td>@d.Date.ToString("d MMM yyyy")</td><td>@d.Statut</td><td class="num">@d.Montant</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </section>
+        }
+    }
 </div>

@@ -359,3 +359,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .actu-inverse .actu-visuel { order: 0; }
   .actu-visuel { max-width: 14rem; }
 }
+
+/* Comptes clients */
+.formulaire-compte { max-width: 36rem; }
+.client-identite { background: var(--argent-clair); border-left: 3px solid var(--laiton); padding: 1rem 1.25rem .25rem; margin-bottom: 1.5rem; }
+.compte-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; }
+.compte-entete form .bouton { margin-top: .75rem; }
+.espace .note { font-size: .9rem; color: var(--encre-douce); margin-top: auto; }
+.bloc-compte { margin-top: 3.5rem; }
+.bloc-compte h2 { font-size: 1.6rem; padding-bottom: .75rem; border-bottom: 1px solid var(--filet); }
+.vide-compte { color: var(--encre-douce); }
+.tableau { width: 100%; border-collapse: collapse; font-size: .98rem; }
+.tableau th { text-align: left; font-weight: 500; color: var(--encre-douce); font-size: .9rem; padding: .6rem .75rem .6rem 0; border-bottom: 1px solid var(--filet); }
+.tableau td { padding: .85rem .75rem .85rem 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+.tableau .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) {
+  .tableau thead { display: none; }
+  .tableau tr { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .9rem 0; border-bottom: 1px solid var(--filet); }
+  .tableau td { border: 0; padding: 0; }
+}

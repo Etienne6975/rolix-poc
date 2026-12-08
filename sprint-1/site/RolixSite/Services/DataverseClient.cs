@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
@@ -134,6 +134,17 @@ public class DataverseClient
         if (!resp.IsSuccessStatusCode) throw Error("POST", entitySet, resp, body);
         using var doc = JsonDocument.Parse(body);
         return doc.RootElement.Clone();
+    }
+
+    /// <summary>PATCH d'une ligne existante.</summary>
+    public async Task UpdateAsync(string entitySet, Guid id, Dictionary<string, object?> data, CancellationToken ct = default)
+    {
+        using var req = await BuildAsync(HttpMethod.Patch, $"{entitySet}({id})", ct);
+        req.Headers.Add("If-Match", "*");
+        req.Content = new StringContent(JsonSerializer.Serialize(data), Encoding.UTF8, "application/json");
+        using var resp = await _http.SendAsync(req, ct);
+        var body = await resp.Content.ReadAsStringAsync(ct);
+        if (!resp.IsSuccessStatusCode) throw Error("PATCH", entitySet, resp, body);
     }
 
     private DataverseException Error(string verb, string path, HttpResponseMessage resp, string body)
