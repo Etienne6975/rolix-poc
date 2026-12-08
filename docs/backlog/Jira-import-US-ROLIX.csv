@@ -1,0 +1,331 @@
+﻿Summary,Issue Type,Status,Priority,Story Points,Labels,Description
+"US-15 – En tant que membre de l'atelier, je veux suivre les demandes de réparation",Story,Done,Highest,5,Sprint-1 Atelier US-15,"*En tant que* Atelier, *je veux* suivre les demandes de réparation.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Réparation
+Priorité client : 1 (1 = la plus importante)
+Business value : 20
+Force : 5 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-21 – En tant que commercial, je veux accéder à la liste des produits sur tablette",Story,Done,Highest,3,Sprint-1 Commerciaux US-21,"*En tant que* Commercial, *je veux* accéder à la liste des produits sur tablette.
+
+Rôle concerné : Commercial (rôle Commercial de Dynamics, app ROLIX CRM sur tablette)
+Epic / thème : Commerciaux – Aide à la vente
+Priorité client : 1 (1 = la plus importante)
+Business value : 10
+Force : 3 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-22 – En tant que commercial, je veux voir les caractéristiques des produits",Story,Done,Highest,2,Sprint-1 Commerciaux US-22,"*En tant que* Commercial, *je veux* voir les caractéristiques des produits.
+
+Rôle concerné : Commercial (rôle Commercial de Dynamics, app ROLIX CRM sur tablette)
+Epic / thème : Commerciaux – Aide à la vente
+Priorité client : 1 (1 = la plus importante)
+Business value : 10
+Force : 2 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-01 – En tant que client, je veux consulter la liste des produits",Story,Done,Highest,3,Sprint-1 Client US-01,"*En tant que* Client, *je veux* consulter la liste des produits.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Client – Avant-vente
+Priorité client : 1 (1 = la plus importante)
+Business value : 1
+Force : 3 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-23 – En tant que commercial, je veux saisir des opportunités",Story,Done,Highest,5,Sprint-1 Commerciaux US-23,"*En tant que* Commercial, *je veux* saisir des opportunités.
+
+Rôle concerné : Commercial (rôle Commercial de Dynamics, app ROLIX CRM sur tablette)
+Epic / thème : Commerciaux – Aide à la vente
+Priorité client : 1 (1 = la plus importante)
+Business value : 1
+Force : 5 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-18 – En tant que membre de l'équipe qualité, je veux connaître les retours SAV en cours et passés",Story,Done,High,5,Sprint-1 Qualite US-18,"*En tant que* Équipe qualité, *je veux* connaître les retours SAV en cours et passés.
+
+Rôle concerné : Équipe qualité (rôle « ROLIX - Qualité SAV »)
+Epic / thème : Qualité – Suivi SAV
+Priorité client : 2 (1 = la plus importante)
+Business value : 50
+Force : 5 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-07 – En tant que client, je veux demander un retour sous garantie en ligne",Story,Done,High,8,Sprint-1 Client US-07,"*En tant que* Client, *je veux* demander un retour sous garantie en ligne.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Client – Après-vente
+Priorité client : 2 (1 = la plus importante)
+Business value : 40
+Force : 8 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-10 – En tant que membre de l'atelier, je veux supprimer tout support papier",Story,In Progress,High,13,Sprint-1 Atelier US-10,"*En tant que* Atelier, *je veux* supprimer tout support papier.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Production
+Priorité client : 2 (1 = la plus importante)
+Business value : 20
+Force : 13 points
+Avancement : Partiel
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-24 – En tant que commercial, je veux générer des devis",Story,Done,High,8,Sprint-1 Commerciaux US-24,"*En tant que* Commercial, *je veux* générer des devis.
+
+Rôle concerné : Commercial (rôle Commercial de Dynamics, app ROLIX CRM sur tablette)
+Epic / thème : Commerciaux – Aide à la vente
+Priorité client : 2 (1 = la plus importante)
+Business value : 15
+Force : 8 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-02 – En tant que client, je veux demander un devis en ligne",Story,Done,High,5,Sprint-1 Client US-02,"*En tant que* Client, *je veux* demander un devis en ligne.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Client – Avant-vente
+Priorité client : 2 (1 = la plus importante)
+Business value : 10
+Force : 5 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-30 – En tant que membre de l'équipe qualité, je veux valider ou refuser la prise en charge d'une demande SAV",Story,Done,High,5,Sprint-1 FluxSAV US-30,"*En tant que* Équipe qualité, *je veux* valider ou refuser la prise en charge d'une demande SAV.
+
+Rôle concerné : Équipe qualité (rôle « ROLIX - Qualité SAV »)
+Epic / thème : Flux SAV – Règles métier
+Priorité client : 3 (1 = la plus importante)
+Business value : 30
+Force : 5 points
+Avancement : Fait, testé
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-32 – En tant que client, je veux être informé du début et de la fin de la réparation",Story,To Do,High,3,Sprint-2 FluxSAV US-32,"*En tant que* Client, *je veux* être informé du début et de la fin de la réparation.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Flux SAV – Règles métier
+Priorité client : 2 (1 = la plus importante)
+Business value : 50
+Force : 3 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-33 – En tant que client, je veux valider le devis lorsque la réparation n'est pas sous garantie",Story,To Do,High,8,Sprint-2 FluxSAV US-33,"*En tant que* Client, *je veux* valider le devis lorsque la réparation n'est pas sous garantie.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Flux SAV – Règles métier
+Priorité client : 2 (1 = la plus importante)
+Business value : 20
+Force : 8 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-03 – En tant que client, je veux contacter Rolix via un formulaire",Story,To Do,Medium,2,Sprint-2 Client US-03,"*En tant que* Client, *je veux* contacter Rolix via un formulaire.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Client – Avant-vente
+Priorité client : 5 (1 = la plus importante)
+Business value : 80
+Force : 2 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-29 – En tant que client, je veux être informé par mail après ma demande de SAV",Story,To Do,Medium,3,Sprint-2 FluxSAV US-29,"*En tant que* Client, *je veux* être informé par mail après ma demande de SAV.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Flux SAV – Règles métier
+Priorité client : 5 (1 = la plus importante)
+Business value : 60
+Force : 3 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-31 – En tant que client, je veux recevoir par mail le résultat du diagnostic",Story,To Do,Medium,3,Sprint-2 FluxSAV US-31,"*En tant que* Client, *je veux* recevoir par mail le résultat du diagnostic.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Flux SAV – Règles métier
+Priorité client : 5 (1 = la plus importante)
+Business value : 60
+Force : 3 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-05 – En tant que client, je veux avoir le site en français ou en anglais",Story,To Do,Medium,5,Sprint-2 Client US-05,"*En tant que* Client, *je veux* avoir le site en français ou en anglais.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Client – Avant-vente
+Priorité client : 5 (1 = la plus importante)
+Business value : 50
+Force : 5 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-17 – En tant que membre de l'atelier, je veux suivre les étapes de la réparation",Story,Done,Medium,8,Sprint-2 Atelier US-17,"*En tant que* Atelier, *je veux* suivre les étapes de la réparation.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Réparation
+Priorité client : 5 (1 = la plus importante)
+Business value : 30
+Force : 8 points
+Avancement : Fait en avance (5 étapes de réparation conformes à la diapo 8)
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-25 – En tant que commercial, je veux saisir rapidement une demande de retour sous garantie",Story,To Do,Medium,5,Sprint-2 Commerciaux US-25,"*En tant que* Commercial, *je veux* saisir rapidement une demande de retour sous garantie.
+
+Rôle concerné : Commercial (rôle Commercial de Dynamics, app ROLIX CRM sur tablette)
+Epic / thème : Commerciaux – Après-vente
+Priorité client : 5 (1 = la plus importante)
+Business value : 30
+Force : 5 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-16 – En tant que membre de l'atelier, je veux saisir un diagnostic",Story,In Progress,Medium,5,Sprint-2 Atelier US-16,"*En tant que* Atelier, *je veux* saisir un diagnostic.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Réparation
+Priorité client : 5 (1 = la plus importante)
+Business value : 20
+Force : 5 points
+Avancement : Commencé (champ diagnostic dans la demande SAV)
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-20 – En tant que membre de l'équipe qualité, je veux connaître les causes fréquentes de retour SAV",Story,To Do,Medium,5,Sprint-2 Qualite US-20,"*En tant que* Équipe qualité, *je veux* connaître les causes fréquentes de retour SAV.
+
+Rôle concerné : Équipe qualité (rôle « ROLIX - Qualité SAV »)
+Epic / thème : Qualité – Suivi SAV
+Priorité client : 8 (1 = la plus importante)
+Business value : 80
+Force : 5 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-19 – En tant que membre de l'équipe qualité, je veux connaître le temps moyen passé en SAV",Story,To Do,Medium,5,Sprint-2 Qualite US-19,"*En tant que* Équipe qualité, *je veux* connaître le temps moyen passé en SAV.
+
+Rôle concerné : Équipe qualité (rôle « ROLIX - Qualité SAV »)
+Epic / thème : Qualité – Suivi SAV
+Priorité client : 8 (1 = la plus importante)
+Business value : 60
+Force : 5 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-26 – En tant que commercial, je veux retrouver l'historique des commandes et factures d'un client",Story,In Progress,High,5,Sprint-3 Commerciaux US-26,"*En tant que* Commercial, *je veux* retrouver l'historique des commandes et factures d'un client.
+
+Rôle concerné : Commercial (rôle Commercial de Dynamics, app ROLIX CRM sur tablette)
+Epic / thème : Commerciaux – Après-vente
+Priorité client : 3 (1 = la plus importante)
+Business value : 25
+Force : 5 points
+Avancement : Commencé (commandes et factures visibles dans la fiche client)
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-14 – En tant que membre de l'atelier, je veux générer des rapports de production",Story,To Do,Medium,8,Sprint-3 Atelier US-14,"*En tant que* Atelier, *je veux* générer des rapports de production.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Production
+Priorité client : 5 (1 = la plus importante)
+Business value : 60
+Force : 8 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-13 – En tant que membre de l'atelier, je veux assurer la traçabilité de production",Story,To Do,Medium,13,Sprint-3 Atelier US-13,"*En tant que* Atelier, *je veux* assurer la traçabilité de production.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Production
+Priorité client : 5 (1 = la plus importante)
+Business value : 20
+Force : 13 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-09 – En tant que membre de l'atelier, je veux gérer la production en fonction des commandes",Story,To Do,Medium,21,Sprint-3 Atelier US-09,"*En tant que* Atelier, *je veux* gérer la production en fonction des commandes.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Production
+Priorité client : 5 (1 = la plus importante)
+Business value : 10
+Force : 21 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-11 – En tant que membre de l'atelier, je veux voir les OF en cours et leur avancement",Story,To Do,Medium,8,Sprint-3 Atelier US-11,"*En tant que* Atelier, *je veux* voir les OF en cours et leur avancement.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Production
+Priorité client : 8 (1 = la plus importante)
+Business value : 30
+Force : 8 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-04 – En tant que client, je veux en savoir plus sur Rolix (histoire, savoir-faire, boutiques)",Story,Done,Low,3,Sprint-3 Client US-04,"*En tant que* Client, *je veux* en savoir plus sur Rolix (histoire, savoir-faire, boutiques).
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Client – Avant-vente
+Priorité client : 13 (1 = la plus importante)
+Business value : 90
+Force : 3 points
+Avancement : Fait en avance (page Notre entreprise du site)
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-06 – En tant que client, je veux retrouver mes factures",Story,Done,Low,8,Sprint-3 Client US-06,"*En tant que* Client, *je veux* retrouver mes factures.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Client – Après-vente
+Priorité client : 13 (1 = la plus importante)
+Business value : 60
+Force : 8 points
+Avancement : Fait en avance (Mes factures dans Mon compte)
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-12 – En tant que membre de l'atelier, je veux connaître les temps de cycle",Story,To Do,Low,8,Sprint-3 Atelier US-12,"*En tant que* Atelier, *je veux* connaître les temps de cycle.
+
+Rôle concerné : Atelier SAV (rôle « ROLIX - Atelier », app ROLIX Atelier SAV)
+Epic / thème : Atelier – Production
+Priorité client : 13 (1 = la plus importante)
+Business value : 50
+Force : 8 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-27 – En tant que service informatique, je veux pouvoir livrer les différents lots séparément",Story,In Progress,Low,21,Sprint-3 IT US-27,"*En tant que* IT, *je veux* pouvoir livrer les différents lots séparément.
+
+Rôle concerné : Service informatique (administrateur système, solutions Sprint 1/2/3)
+Epic / thème : IT – Livraison
+Priorité client : 21 (1 = la plus importante)
+Business value : 100
+Force : 21 points
+Avancement : Commencé (solutions Power Apps Sprint 1, 2 et 3)
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-28 – En tant que service informatique, je veux disposer d'une solution maîtrisée",Story,To Do,Low,13,Sprint-3 IT US-28,"*En tant que* IT, *je veux* disposer d'une solution maîtrisée.
+
+Rôle concerné : Service informatique (administrateur système, solutions Sprint 1/2/3)
+Epic / thème : IT – Maîtrise de la solution
+Priorité client : 21 (1 = la plus importante)
+Business value : 100
+Force : 13 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
+"US-08 – En tant que client, je veux laisser un avis",Story,To Do,Low,5,Sprint-3 Client US-08,"*En tant que* Client, *je veux* laisser un avis.
+
+Rôle concerné : Client du site (compte client = fiche contact, connecté sur le site)
+Epic / thème : Client – Après-vente
+Priorité client : 21 (1 = la plus importante)
+Business value : 70
+Force : 5 points
+Avancement : À faire
+
+Source : backlog ROLIX (BACKLOG-ROLIX-ETIENNE_MASSON-GAUTIER.xlsx), présentation SAE."
