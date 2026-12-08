@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
 using RolixSite.Options;
@@ -23,6 +24,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.SlidingExpiration = true;
     });
 builder.Services.AddAuthorization();
+
+// En ligne sur Azure App Service : les clés de chiffrement (cookies de connexion, connexion au CRM gardée)
+// sont rangées dans le stockage persistant /home, pour survivre aux redémarrages du site.
+var homeAzure = Environment.GetEnvironmentVariable("HOME");
+if (Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME") is not null && homeAzure is not null)
+    builder.Services.AddDataProtection()
+        .SetApplicationName("RolixSite")
+        .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(homeAzure, "ASP.NET", "DataProtection-Keys")));
 builder.Services.Configure<DataverseOptions>(builder.Configuration.GetSection(DataverseOptions.Section));
 
 // Dataverse si la connexion est configurée, sinon données de démonstration.

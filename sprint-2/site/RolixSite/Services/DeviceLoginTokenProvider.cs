@@ -13,7 +13,7 @@ namespace RolixSite.Services;
 /// La connexion est gardée (chiffrée, sur ce PC uniquement) : un redémarrage du site ne redemande pas le code.
 /// </summary>
 public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<DataverseOptions> options,
-    IDataProtectionProvider protection, ILogger<DeviceLoginTokenProvider> logger) : BackgroundService
+    IDataProtectionProvider protection, IHostEnvironment env, ILogger<DeviceLoginTokenProvider> logger) : BackgroundService
 {
     /// <summary>Client public des exemples Dataverse (documenté par Microsoft pour le développement).</summary>
     private const string ClientId = "51f81489-12ee-4a9e-aaae-a2591f45987d";
@@ -25,8 +25,13 @@ public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<D
     private string? _refreshToken;
     private DateTimeOffset _expiry;
 
-    /// <summary>Message à afficher tant que la connexion n'est pas faite (code + adresse).</summary>
-    public string? MessageConnexion { get; private set; }
+    private string? _message;
+
+    /// <summary>
+    /// Message à afficher tant que la connexion n'est pas faite (code + adresse). Uniquement sur le poste de
+    /// développement : en ligne, le code n'est jamais montré aux visiteurs, il est seulement écrit dans le journal.
+    /// </summary>
+    public string? MessageConnexion => env.IsDevelopment() ? _message : null;
     public string? Erreur { get; private set; }
     public bool EstConnecte => _connecte.Task.IsCompletedSuccessfully;
 
@@ -64,8 +69,8 @@ public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<D
             var interval = root.TryGetProperty("interval", out var i) ? i.GetInt32() : 5;
             var expiresAt = DateTimeOffset.UtcNow.AddSeconds(root.GetProperty("expires_in").GetInt32());
 
-            MessageConnexion = $"Connexion au CRM ROLIX : ouvrez {url} et saisissez le code {userCode}";
-            logger.LogWarning("\n\n=================================================================\n  {Message}\n=================================================================\n", MessageConnexion);
+            _message = $"Connexion au CRM ROLIX : ouvrez {url} et saisissez le code {userCode}";
+            logger.LogWarning("\n\n=================================================================\n  {Message}\n=================================================================\n", _message);
 
             while (!stoppingToken.IsCancellationRequested && DateTimeOffset.UtcNow < expiresAt)
             {
@@ -78,7 +83,7 @@ public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<D
                 }, stoppingToken);
                 if (ok)
                 {
-                    MessageConnexion = null;
+                    _message = null;
                     logger.LogWarning("ROLIX : connecté au CRM, le site lit maintenant les données Dataverse.");
                     _connecte.TrySetResult();
                     return;
