@@ -1,14 +1,14 @@
-/* ROLIX — feuille de style unique.
-   Fond argent de cadran, encre bleu nuit, une seule touche laiton.
+﻿/* ROLIX — feuille de style unique.
+   Fond argent de cadran, encre vert foncé, une seule touche laiton.
    Bodoni Moda pour les titres (chiffres de cadran), Jost pour le texte. */
 
 :root {
   --argent: #e6e8eb;
   --argent-clair: #f4f5f6;
   --blanc: #fbfbfa;
-  --encre: #172033;
-  --encre-douce: #4b5567;
-  --nuit: #121b2d;
+  --encre: #13261d;
+  --encre-douce: #4a5a52;
+  --nuit: #0e2a1f;
   --laiton: #9c7a3c;
   --laiton-clair: #c8a868;
   --filet: #c9cdd3;
@@ -124,7 +124,7 @@ a:hover { color: var(--laiton); }
 .hero h1 { max-width: 12ch; }
 .chapo { font-size: 1.2rem; font-weight: 300; color: var(--encre-douce); }
 .hero-cadran { margin: 0; text-align: center; }
-.hero-cadran .cadran { width: min(100%, 34rem); filter: drop-shadow(0 30px 40px rgba(18, 27, 45, .22)); }
+.hero-cadran .cadran { width: min(100%, 34rem); filter: drop-shadow(0 30px 40px rgba(14, 42, 31, .22)); }
 .hero-cadran figcaption { margin-top: 1.25rem; font-size: .95rem; color: var(--encre-douce); }
 .hero-cadran time { font-variant-numeric: tabular-nums; color: var(--encre); }
 
@@ -159,7 +159,7 @@ a:hover { color: var(--laiton); }
   background: var(--argent-clair); border-radius: 50%;
   aspect-ratio: 1;
 }
-.montre-cadran .cadran { width: 100%; filter: drop-shadow(0 12px 16px rgba(18, 27, 45, .16)); }
+.montre-cadran .cadran { width: 100%; filter: drop-shadow(0 12px 16px rgba(14, 42, 31, .16)); }
 .montre-nom { font-family: var(--serif); font-size: 1.3rem; line-height: 1.2; }
 .montre-meta { font-size: .9rem; color: var(--encre-douce); }
 .montre-prix { font-variant-numeric: tabular-nums; margin-top: .3rem; }
@@ -169,7 +169,7 @@ a:hover { color: var(--laiton); }
 .atelier { background: var(--nuit); color: var(--blanc); padding-block: 4rem; }
 .atelier-int { display: grid; grid-template-columns: minmax(0, 1.4fr) auto; align-items: center; gap: 2rem; }
 .atelier h2 { color: var(--blanc); }
-.atelier p { color: #c7ccd6; }
+.atelier p { color: #c3d1c9; }
 .atelier .actions { margin-top: 0; }
 
 /* Pages intérieures */
@@ -192,7 +192,7 @@ a:hover { color: var(--laiton); }
   gap: clamp(2rem, 6vw, 6rem); align-items: start; margin-bottom: 5rem;
 }
 .fiche-cadran { position: sticky; top: 2rem; background: var(--argent-clair); border-radius: 50%; padding: 2.5rem; }
-.fiche-cadran .cadran { width: 100%; filter: drop-shadow(0 24px 30px rgba(18, 27, 45, .2)); }
+.fiche-cadran .cadran { width: 100%; filter: drop-shadow(0 24px 30px rgba(14, 42, 31, .2)); }
 .fiche h1 { font-size: clamp(2rem, 3vw + 1rem, 3.2rem); }
 .fiche-ref { color: var(--encre-douce); margin-bottom: .25rem; }
 .fiche-prix { font-family: var(--serif); font-size: 1.75rem; font-variant-numeric: tabular-nums; }
@@ -273,8 +273,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .boutiques li { background: var(--blanc); border: 1px solid var(--filet); border-radius: var(--rayon); padding: 2rem; }
 
 /* Pied de page */
-.pied { background: var(--nuit); color: #c7ccd6; padding-block: 3.5rem 1.5rem; border-top: 1px solid #2a3550; }
-.atelier + .pied { border-top: 1px solid #2a3550; }
+.pied { background: var(--nuit); color: #c3d1c9; padding-block: 3.5rem 1.5rem; border-top: 1px solid #24453a; }
+.atelier + .pied { border-top: 1px solid #24453a; }
 .pied-int {
   width: min(100% - 2.5rem, var(--largeur)); margin-inline: auto;
   display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem;
@@ -282,7 +282,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .pied h2 { font-family: var(--sans); font-size: 1rem; font-weight: 500; color: var(--blanc); }
 .pied ul { list-style: none; margin: 0; padding: 0; }
 .pied li { margin-bottom: .4rem; }
-.pied a { color: #c7ccd6; text-decoration: none; }
+.pied a { color: #c3d1c9; text-decoration: none; }
 .pied a:hover { color: var(--laiton-clair); }
 .marque-pied { color: var(--blanc); }
 .pied-legal { width: min(100% - 2.5rem, var(--largeur)); margin: 2.5rem auto 0; max-width: none; font-size: .85rem; color: #8b93a5; }
@@ -330,7 +330,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .contact { background: var(--nuit); color: var(--blanc); padding-block: 4rem; }
 .contact-int { display: grid; grid-template-columns: minmax(0, 1.4fr) auto; align-items: center; gap: 2rem; }
 .contact h2 { color: var(--blanc); }
-.contact p { color: #c7ccd6; }
+.contact p { color: #c3d1c9; }
 .contact .actions { margin-top: 0; }
 .actualites { padding-block: 4rem 5rem; }
 .actualites > h2 { margin-bottom: 2.5rem; }
@@ -342,7 +342,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .actu-inverse { grid-template-columns: minmax(0, 1fr) minmax(0, 14rem); }
 .actu-inverse .actu-visuel { order: 2; }
 .actu-visuel { background: var(--argent-clair); border-radius: 50%; padding: 1.5rem; aspect-ratio: 1; }
-.actu-visuel .cadran { width: 100%; filter: drop-shadow(0 12px 16px rgba(18, 27, 45, .16)); }
+.actu-visuel .cadran { width: 100%; filter: drop-shadow(0 12px 16px rgba(14, 42, 31, .16)); }
 
 /* Notre entreprise et Mon compte */
 .entreprise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-bottom: 1rem; }

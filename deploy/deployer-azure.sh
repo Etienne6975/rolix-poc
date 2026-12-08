@@ -3,7 +3,7 @@
 # A lancer dans Azure Cloud Shell (Bash) :  curl -sL https://raw.githubusercontent.com/Etienne6975/rolix-poc/main/deploy/deployer-azure.sh | bash
 set -euo pipefail
 APP="${APP:-rolix-site-emasson}"
-PAQUET="https://raw.githubusercontent.com/Etienne6975/rolix-poc/main/deploy/rolix-site.zip"
+PAQUET="${PAQUET:-https://raw.githubusercontent.com/Etienne6975/rolix-poc/main/deploy/rolix-site.zip}"
 
 echo "== 1/5 Fournisseur Microsoft.Web"
 az provider register -n Microsoft.Web --wait

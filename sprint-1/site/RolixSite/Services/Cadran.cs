@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Html;
 
@@ -18,12 +18,12 @@ public static class Cadran
         if (m.Contains("nacre")) return new("#cfd5db", "#f4f6f8", "#9db6cc", "#14263d", "#f7f7f5", "#a8864a");
         if (m.Contains("rose")) return new("#c39582", "#ecd3c6", "#f3ece4", "#3a2a24", "#6b4a3c", "#8f2f2f");
         if (m.Contains("jaune")) return new("#c9a45a", "#ecd9a6", "#efe5cc", "#3b2f17", "#4c3a16", "#1f3550");
-        if (m.Contains("platine")) return new("#bfc4ca", "#eef0f2", "#1f3150", "#e8e2d2", "#e8e2d2", "#a8864a");
+        if (m.Contains("platine")) return new("#bfc4ca", "#eef0f2", "#173a2b", "#e8e2d2", "#e8e2d2", "#a8864a");
         if (m.Contains("blanc")) return new("#cfd2d6", "#f6f7f8", "#fbfbf9", "#1b2434", "#1b2434", "#a8864a");
         if (m.Contains("titane")) return new("#7f858b", "#b9bec3", "#2a2d31", "#e9ecee", "#e9ecee", "#d0712b");
         if (m.Contains("céramique") || m.Contains("ceramique")) return new("#a3a9b0", "#dde1e5", "#183551", "#eef2f5", "#eef2f5", "#c0392b");
         if (m.Contains("acier")) return new("#aeb4bb", "#e4e7ea", "#0f2a45", "#e9eef3", "#e9eef3", "#a8864a");
-        return new("#b8bdc3", "#e9ebee", "#172033", "#e9ebee", "#e9ebee", "#a8864a");
+        return new("#b8bdc3", "#e9ebee", "#13261d", "#e9ebee", "#e9ebee", "#a8864a");
     }
 
     /// <param name="materiau">Matériau du boîtier, sert à choisir les teintes.</param>
