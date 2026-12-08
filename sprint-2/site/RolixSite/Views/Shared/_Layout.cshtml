@@ -1,0 +1,85 @@
+﻿@inject IRolixRepository Repo
+@inject IServiceProvider Services
+@{
+    var controleur = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string? Courant(string c, string? a = null) =>
+        c == controleur && (a is null || a == action) ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string t ? $"{t} | ROLIX" : "ROLIX, horlogerie à Genève depuis 1897")</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Montres ROLIX : collections Royale, Sportive et Éditions limitées. Demande de devis, garantie et service après-vente en ligne.")" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    @if (!Repo.EstConnecte)
+    {
+        <div class="bandeau-demo" role="status">
+            Mode démonstration : le site affiche une copie du catalogue et les demandes ne sont pas envoyées au CRM.
+            Renseignez la section <code>Dataverse</code> de appsettings.json pour le connecter.
+        </div>
+    }
+
+    @{ var connexion = Services.GetService<DeviceLoginTokenProvider>(); }
+    @if (connexion is not null && !connexion.EstConnecte)
+    {
+        <div class="bandeau-demo" role="status">@(connexion.MessageConnexion ?? connexion.Erreur ?? "Connexion au CRM en cours…")</div>
+    }
+
+    <header class="entete">
+        <div class="entete-int">
+            <a class="marque" href="/" aria-label="ROLIX, accueil">ROLIX</a>
+            <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="nav-principale">Menu</button>
+            <nav id="nav-principale" class="nav" aria-label="Navigation principale">
+                <a asp-controller="Montres" asp-action="Index" aria-current="@Courant("Montres")">Montres</a>
+                <a asp-controller="Devis" asp-action="Index" aria-current="@Courant("Devis")">Demande de devis</a>
+                <a asp-controller="Service" asp-action="Index" aria-current="@Courant("Service", "Index")">Service après-vente</a>
+                <a asp-controller="Service" asp-action="Suivi" aria-current="@Courant("Service", "Suivi")">Suivre ma demande</a>
+                <a asp-controller="Boutiques" asp-action="Index" aria-current="@Courant("Boutiques")">Boutiques</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenu">
+        @RenderBody()
+    </main>
+
+    <footer class="pied">
+        <div class="pied-int">
+            <div>
+                <p class="marque marque-pied">ROLIX</p>
+                <p>Manufacture horlogère fondée à Genève en 1897.</p>
+            </div>
+            <div>
+                <h2>Nos montres</h2>
+                <ul>
+                    <li><a asp-controller="Montres" asp-action="Index">Toutes les collections</a></li>
+                    <li><a asp-controller="Devis" asp-action="Index">Demander un devis</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Votre montre</h2>
+                <ul>
+                    <li><a asp-controller="Service" asp-action="Index">Garantie et réparation</a></li>
+                    <li><a asp-controller="Service" asp-action="Suivi">Suivre une demande</a></li>
+                    <li><a asp-controller="Boutiques" asp-action="Index">Nos boutiques</a></li>
+                </ul>
+            </div>
+        </div>
+        <p class="pied-legal">© @DateTime.Now.Year ROLIX SA, Genève. Projet BUT Informatique, démonstration.</p>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

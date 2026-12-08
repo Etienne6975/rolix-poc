@@ -1,0 +1,323 @@
+/* ROLIX — feuille de style unique.
+   Fond argent de cadran, encre bleu nuit, une seule touche laiton.
+   Bodoni Moda pour les titres (chiffres de cadran), Jost pour le texte. */
+
+:root {
+  --argent: #e6e8eb;
+  --argent-clair: #f4f5f6;
+  --blanc: #fbfbfa;
+  --encre: #172033;
+  --encre-douce: #4b5567;
+  --nuit: #121b2d;
+  --laiton: #9c7a3c;
+  --laiton-clair: #c8a868;
+  --filet: #c9cdd3;
+  --erreur: #9b2c2c;
+
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --sans: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
+
+  --mesure: 34rem;
+  --largeur: 72rem;
+  --rayon: 3px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--encre);
+  background: var(--argent);
+}
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.12;
+  margin: 0 0 .5em;
+  letter-spacing: -.01em;
+}
+h1 { font-size: clamp(2.4rem, 5vw + 1rem, 4.25rem); }
+h2 { font-size: clamp(1.6rem, 2vw + 1rem, 2.25rem); }
+h3 { font-size: 1.5rem; }
+p { margin: 0 0 1em; max-width: var(--mesure); }
+
+a { color: var(--encre); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { color: var(--laiton); }
+
+:focus-visible { outline: 2px solid var(--laiton); outline-offset: 3px; }
+
+.evitement {
+  position: absolute; left: 1rem; top: -4rem; z-index: 10;
+  background: var(--encre); color: var(--blanc); padding: .6rem 1rem;
+}
+.evitement:focus { top: 1rem; }
+
+.conteneur { width: min(100% - 2.5rem, var(--largeur)); margin-inline: auto; }
+
+/* Bandeau mode démonstration */
+.bandeau-demo {
+  background: var(--laiton-clair);
+  color: var(--nuit);
+  font-size: .875rem;
+  padding: .5rem 1.25rem;
+  text-align: center;
+}
+.bandeau-demo code { font-size: .85em; }
+
+/* En-tête */
+.entete { background: var(--argent); border-bottom: 1px solid var(--filet); }
+.entete-int {
+  width: min(100% - 2.5rem, var(--largeur)); margin-inline: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+  min-height: 4.5rem;
+}
+.marque {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: .32em;
+  text-decoration: none;
+  margin: 0;
+}
+.nav { display: flex; gap: 1.75rem; }
+.nav a { text-decoration: none; font-size: .95rem; padding-block: .35rem; border-bottom: 1px solid transparent; }
+.nav a[aria-current="page"] { border-bottom-color: var(--encre); }
+.nav a:hover { border-bottom-color: var(--laiton); color: var(--encre); }
+.menu-bouton { display: none; }
+
+/* Boutons */
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.bouton {
+  display: inline-block;
+  font: 500 .95rem/1 var(--sans);
+  letter-spacing: .02em;
+  padding: 1rem 1.6rem;
+  border-radius: var(--rayon);
+  border: 1px solid var(--encre);
+  background: var(--encre);
+  color: var(--blanc);
+  text-decoration: none;
+  cursor: pointer;
+}
+.bouton:hover { background: var(--nuit); color: var(--laiton-clair); }
+.bouton-discret { background: transparent; color: var(--encre); }
+.bouton-discret:hover { background: var(--argent-clair); color: var(--encre); }
+.bouton-clair { background: var(--blanc); color: var(--nuit); border-color: var(--blanc); }
+.bouton-clair:hover { background: var(--laiton-clair); color: var(--nuit); }
+.bouton-contour { background: transparent; color: var(--blanc); border-color: rgba(251,251,250,.55); }
+.bouton-contour:hover { background: rgba(251,251,250,.08); color: var(--blanc); }
+
+/* Accueil : le cadran est la pièce maîtresse */
+.hero {
+  width: min(100% - 2.5rem, var(--largeur)); margin-inline: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center; gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(3rem, 7vw, 6.5rem);
+}
+.hero h1 { max-width: 12ch; }
+.chapo { font-size: 1.2rem; font-weight: 300; color: var(--encre-douce); }
+.hero-cadran { margin: 0; text-align: center; }
+.hero-cadran .cadran { width: min(100%, 34rem); filter: drop-shadow(0 30px 40px rgba(18, 27, 45, .22)); }
+.hero-cadran figcaption { margin-top: 1.25rem; font-size: .95rem; color: var(--encre-douce); }
+.hero-cadran time { font-variant-numeric: tabular-nums; color: var(--encre); }
+
+.cadran { display: block; height: auto; margin-inline: auto; }
+.cadran g[class^="aiguille"] { transform-box: view-box; transform-origin: 100px 100px; }
+.cadran.reglage g[class^="aiguille"] { transition: transform 1.8s cubic-bezier(.2, .7, .1, 1); }
+
+.titre-section { margin: 0 0 2rem; }
+
+/* Collections */
+.collections { padding-block: 3rem 4rem; border-top: 1px solid var(--filet); }
+.collections-liste {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-left: 1px solid var(--filet);
+}
+.collections-liste li { border-right: 1px solid var(--filet); }
+.collections-liste a { display: block; height: 100%; padding: .25rem 1.75rem 1.5rem; text-decoration: none; }
+.collections-liste a:hover h3 { color: var(--laiton); }
+.collections-liste p { color: var(--encre-douce); font-size: 1rem; }
+.compte { font-size: .9rem; color: var(--encre); border-bottom: 1px solid var(--laiton); }
+
+/* Grille de montres */
+.grille-montres {
+  list-style: none; margin: 0 0 4rem; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 3rem 2rem;
+}
+.montre-lien { display: grid; gap: .2rem; text-decoration: none; }
+.montre-cadran {
+  display: block; padding: 1.5rem; margin-bottom: 1rem;
+  background: var(--argent-clair); border-radius: 50%;
+  aspect-ratio: 1;
+}
+.montre-cadran .cadran { width: 100%; filter: drop-shadow(0 12px 16px rgba(18, 27, 45, .16)); }
+.montre-nom { font-family: var(--serif); font-size: 1.3rem; line-height: 1.2; }
+.montre-meta { font-size: .9rem; color: var(--encre-douce); }
+.montre-prix { font-variant-numeric: tabular-nums; margin-top: .3rem; }
+.montre-lien:hover .montre-nom { color: var(--laiton); }
+
+/* Bandeau atelier */
+.atelier { background: var(--nuit); color: var(--blanc); padding-block: 4rem; }
+.atelier-int { display: grid; grid-template-columns: minmax(0, 1.4fr) auto; align-items: center; gap: 2rem; }
+.atelier h2 { color: var(--blanc); }
+.atelier p { color: #c7ccd6; }
+.atelier .actions { margin-top: 0; }
+
+/* Pages intérieures */
+.page { padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+.page-entete { margin-bottom: 2.5rem; }
+.fil { font-size: .9rem; color: var(--encre-douce); }
+.fil a { color: var(--encre-douce); }
+
+.filtres { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 3rem; }
+.filtres a {
+  text-decoration: none; padding: .5rem 1rem; border: 1px solid var(--filet);
+  border-radius: 2rem; font-size: .95rem;
+}
+.filtres a[aria-current="page"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.vide { font-size: 1.1rem; }
+
+/* Fiche montre */
+.fiche {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem); align-items: start; margin-bottom: 5rem;
+}
+.fiche-cadran { position: sticky; top: 2rem; background: var(--argent-clair); border-radius: 50%; padding: 2.5rem; }
+.fiche-cadran .cadran { width: 100%; filter: drop-shadow(0 24px 30px rgba(18, 27, 45, .2)); }
+.fiche h1 { font-size: clamp(2rem, 3vw + 1rem, 3.2rem); }
+.fiche-ref { color: var(--encre-douce); margin-bottom: .25rem; }
+.fiche-prix { font-family: var(--serif); font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.caracteristiques { margin: 2rem 0 0; border-top: 1px solid var(--filet); }
+.caracteristiques div {
+  display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem;
+  padding: .85rem 0; border-bottom: 1px solid var(--filet);
+}
+.caracteristiques dt { color: var(--encre-douce); }
+.caracteristiques dd { margin: 0; }
+
+/* Formulaires */
+.page-formulaire { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+.page-formulaire .page-entete { position: sticky; top: 2rem; }
+.reperes { padding-left: 1.1rem; color: var(--encre-douce); max-width: var(--mesure); }
+.reperes li { margin-bottom: .4rem; }
+
+.formulaire { background: var(--blanc); padding: clamp(1.5rem, 4vw, 2.75rem); border-radius: var(--rayon); border: 1px solid var(--filet); }
+.formulaire-court { margin-bottom: 2rem; }
+.champ { display: grid; gap: .35rem; margin-bottom: 1.25rem; }
+.champs-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+label, legend { font-size: .95rem; font-weight: 500; }
+input, select, textarea {
+  font: inherit; color: var(--encre);
+  width: 100%; padding: .75rem .85rem;
+  background: var(--blanc);
+  border: 1px solid #aab0b9; border-radius: var(--rayon);
+}
+textarea { resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--laiton); outline-offset: 1px; border-color: var(--encre); }
+.input-validation-error { border-color: var(--erreur); }
+.erreur { color: var(--erreur); font-size: .9rem; }
+.erreur:empty, .field-validation-valid { display: none; }
+.alerte { color: var(--erreur); border-left: 3px solid var(--erreur); padding: .5rem 1rem; margin-bottom: 1.5rem; background: #f6eded; }
+.validation-summary-valid { display: none; }
+.alerte ul { margin: 0; padding-left: 1rem; }
+.sous-titre { font-size: 1.35rem; margin: 2rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
+.piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.choix-type { border: 0; margin: 0 0 .5rem; padding: 0; display: grid; gap: .6rem; }
+.choix-type legend { margin-bottom: .6rem; }
+.option {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .75rem;
+  padding: .9rem 1rem; border: 1px solid var(--filet); border-radius: var(--rayon); cursor: pointer;
+  font-weight: 400;
+}
+.option:has(input:checked) { border-color: var(--encre); background: var(--argent-clair); }
+.option input { width: auto; margin: .3rem 0 0; accent-color: var(--encre); grid-row: span 2; }
+.option-libelle { font-weight: 500; }
+.option-aide { font-size: .9rem; color: var(--encre-douce); }
+
+/* Confirmation et suivi */
+.confirmation { max-width: 44rem; }
+.numero-demande {
+  font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.4rem);
+  letter-spacing: .04em; padding: 1rem 1.5rem; background: var(--blanc);
+  border: 1px solid var(--filet); border-left: 3px solid var(--laiton); display: inline-block;
+}
+.suivi { background: var(--blanc); border: 1px solid var(--filet); border-radius: var(--rayon); padding: clamp(1.5rem, 4vw, 2.5rem); }
+.statut { padding: .75rem 1rem; background: var(--argent-clair); border-left: 3px solid var(--encre-douce); }
+.statut-ok { border-left-color: var(--laiton); }
+.statut-refus { border-left-color: var(--erreur); }
+.etapes { list-style: none; margin: 1.5rem 0 0; padding: 0; counter-reset: etape; }
+.etape { position: relative; padding: 0 0 1.1rem 2.75rem; counter-increment: etape; color: var(--encre-douce); }
+.etape::before {
+  content: counter(etape); position: absolute; left: 0; top: -.1rem;
+  width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center;
+  font-size: .85rem; border: 1px solid var(--filet); background: var(--blanc);
+}
+.etape:not(:last-child)::after { content: ""; position: absolute; left: .9rem; top: 1.8rem; bottom: .1rem; width: 1px; background: var(--filet); }
+.etape-faite { color: var(--encre); }
+.etape-faite::before { content: "✓"; background: var(--encre); border-color: var(--encre); color: var(--blanc); }
+.etape-en-cours { color: var(--encre); font-weight: 500; }
+.etape-en-cours::before { border: 2px solid var(--laiton); color: var(--encre); }
+
+/* Boutiques */
+.boutiques { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 2rem; }
+.boutiques li { background: var(--blanc); border: 1px solid var(--filet); border-radius: var(--rayon); padding: 2rem; }
+
+/* Pied de page */
+.pied { background: var(--nuit); color: #c7ccd6; padding-block: 3.5rem 1.5rem; border-top: 1px solid #2a3550; }
+.atelier + .pied { border-top: 1px solid #2a3550; }
+.pied-int {
+  width: min(100% - 2.5rem, var(--largeur)); margin-inline: auto;
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem;
+}
+.pied h2 { font-family: var(--sans); font-size: 1rem; font-weight: 500; color: var(--blanc); }
+.pied ul { list-style: none; margin: 0; padding: 0; }
+.pied li { margin-bottom: .4rem; }
+.pied a { color: #c7ccd6; text-decoration: none; }
+.pied a:hover { color: var(--laiton-clair); }
+.marque-pied { color: var(--blanc); }
+.pied-legal { width: min(100% - 2.5rem, var(--largeur)); margin: 2.5rem auto 0; max-width: none; font-size: .85rem; color: #8b93a5; }
+
+/* Mobile */
+@media (max-width: 860px) {
+  .hero, .fiche, .page-formulaire, .atelier-int { grid-template-columns: minmax(0, 1fr); }
+  .hero-cadran { order: -1; }
+  .hero-cadran .cadran { width: min(80vw, 22rem); }
+  .fiche-cadran, .page-formulaire .page-entete { position: static; }
+  .fiche-cadran { max-width: 26rem; margin-inline: auto; }
+  .collections-liste { grid-template-columns: minmax(0, 1fr); border-left: 0; }
+  .collections-liste li { border-right: 0; border-bottom: 1px solid var(--filet); }
+  .collections-liste a { padding: 1.25rem 0; }
+  .pied-int { grid-template-columns: minmax(0, 1fr); }
+
+  .menu-bouton {
+    display: inline-block; font: 500 .95rem var(--sans); background: none;
+    border: 1px solid var(--encre); border-radius: var(--rayon); padding: .5rem .9rem; color: var(--encre);
+  }
+  .nav { display: none; }
+  .nav.ouvert {
+    display: flex; flex-direction: column; gap: 0;
+    position: absolute; left: 0; right: 0; top: 4.5rem; z-index: 5;
+    background: var(--argent); border-bottom: 1px solid var(--filet); padding: .5rem 1.25rem 1rem;
+  }
+  .nav.ouvert a { padding: .75rem 0; border-bottom: 1px solid var(--filet); }
+  .entete { position: relative; }
+}
+
+@media (max-width: 560px) {
+  .champs-2 { grid-template-columns: minmax(0, 1fr); }
+  .caracteristiques div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadran.reglage g[class^="aiguille"] { transition: none; }
+}

@@ -1,0 +1,60 @@
+@model SuiviForm
+@{
+    ViewData["Title"] = "Suivre ma demande";
+    var r = ViewBag.Resultat as SuiviResultat;
+    var indexEtape = r?.Etape is int e ? Array.FindIndex(Choix.Etapes, x => x.Valeur == e) : -1;
+}
+
+<div class="conteneur page page-formulaire">
+    <header class="page-entete">
+        <h1>Suivre ma demande</h1>
+        <p class="chapo">Saisissez le numéro reçu lors de votre demande et l'e-mail que vous aviez indiqué.</p>
+    </header>
+
+    <div>
+        <form method="post" class="formulaire formulaire-court" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alerte" role="alert"></div>
+            <div class="champs-2">
+                <div class="champ">
+                    <label asp-for="Numero"></label>
+                    <input asp-for="Numero" placeholder="CAS-01234-ABCDEF" autocomplete="off" />
+                    <span asp-validation-for="Numero" class="erreur"></span>
+                </div>
+                <div class="champ">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" type="email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="erreur"></span>
+                </div>
+            </div>
+            <button type="submit" class="bouton">Afficher le suivi</button>
+        </form>
+
+        @if (r is not null)
+        {
+            <section class="suivi" aria-labelledby="titre-suivi">
+                <h2 id="titre-suivi">@r.Numero</h2>
+                <p>@r.Titre<br />Demande du @r.CreeLe.ToString("d MMMM yyyy")</p>
+
+                @if (r.PriseEnCharge == Choix.PriseEnChargeRefusee)
+                {
+                    <p class="statut statut-refus">Votre demande n'a pas été prise en charge. Notre équipe vous a contacté pour en expliquer le motif.</p>
+                }
+                else if (r.PriseEnCharge != Choix.PriseEnChargeAcceptee)
+                {
+                    <p class="statut">Votre demande est en cours d'étude par notre équipe qualité.</p>
+                }
+                else
+                {
+                    <p class="statut statut-ok">@(r.Cloturee ? "Demande terminée." : "Prise en charge acceptée. Votre montre est entre les mains de l'atelier.")</p>
+                    <ol class="etapes">
+                        @for (var i = 0; i < Choix.Etapes.Length; i++)
+                        {
+                            var etat = i < indexEtape ? "faite" : i == indexEtape ? "en-cours" : "a-venir";
+                            <li class="etape etape-@etat" aria-current="@(i == indexEtape ? "step" : null)">@Choix.Etapes[i].Libelle</li>
+                        }
+                    </ol>
+                }
+            </section>
+        }
+    </div>
+</div>

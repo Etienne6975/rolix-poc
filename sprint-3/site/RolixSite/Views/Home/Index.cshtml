@@ -1,0 +1,70 @@
+﻿@{
+    var collections = (IReadOnlyList<Collection>)ViewBag.Collections;
+    var montres = (IReadOnlyList<Montre>)ViewBag.Montres;
+    var selection = collections
+        .Select(c => montres.FirstOrDefault(m => m.CollectionId == c.Id))
+        .Where(m => m is not null).Cast<Montre>().ToList();
+}
+
+<section class="hero">
+    <div class="hero-texte">
+        <h1>Le temps, façonné à Genève depuis 1897.</h1>
+        <p class="chapo">Trois collections, des mouvements de manufacture et un atelier qui suit chaque montre toute sa vie.</p>
+        <div class="actions">
+            <a class="bouton" asp-controller="Montres" asp-action="Index">Découvrir les montres</a>
+            <a class="bouton bouton-discret" asp-controller="Devis" asp-action="Index">Demander un devis</a>
+        </div>
+    </div>
+    <figure class="hero-cadran">
+        @Cadran.Svg("Platine 950", "hero", vivant: true, titre: "Cadran ROLIX indiquant l'heure de Genève")
+        <figcaption>Il est <time data-heure-geneve>10:10</time> à Genève.</figcaption>
+    </figure>
+</section>
+
+@if (ViewBag.Erreur == true)
+{
+    <p class="alerte conteneur">Le catalogue est momentanément indisponible. Réessayez dans quelques minutes.</p>
+}
+
+<section class="conteneur collections" aria-labelledby="titre-collections">
+    <h2 id="titre-collections" class="titre-section">Les collections</h2>
+    <ul class="collections-liste">
+        @foreach (var c in collections)
+        {
+            var nb = montres.Count(m => m.CollectionId == c.Id);
+            <li>
+                <a asp-controller="Montres" asp-action="Index" asp-route-collection="@c.Id">
+                    <h3>@c.Nom.Replace("Collection ", "")</h3>
+                    <p>@c.Description</p>
+                    <span class="compte">@nb @(nb > 1 ? "modèles" : "modèle")</span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>
+
+@if (selection.Count > 0)
+{
+    <section class="conteneur" aria-labelledby="titre-selection">
+        <h2 id="titre-selection" class="titre-section">Une pièce par collection</h2>
+        <ul class="grille-montres">
+            @foreach (var m in selection)
+            {
+                <partial name="_CarteMontre" model="m" />
+            }
+        </ul>
+    </section>
+}
+
+<section class="atelier">
+    <div class="conteneur atelier-int">
+        <div>
+            <h2>Votre montre a besoin de l'atelier ?</h2>
+            <p>Déclarez un retour sous garantie, une réparation ou une révision. Notre équipe qualité étudie la demande, puis vous suivez chaque étape en ligne avec votre numéro de demande.</p>
+        </div>
+        <div class="actions">
+            <a class="bouton bouton-clair" asp-controller="Service" asp-action="Index">Faire une demande</a>
+            <a class="bouton bouton-contour" asp-controller="Service" asp-action="Suivi">Suivre ma demande</a>
+        </div>
+    </div>
+</section>

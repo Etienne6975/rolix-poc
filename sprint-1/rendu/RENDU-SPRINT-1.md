@@ -9,7 +9,7 @@ Les 11 user stories du Sprint 1 (force totale 62) sont réalisées et testées s
 Le sprint livre deux ensembles :
 
 - **Le CRM Dynamics 365 / Power Apps** (solution « POC ROLIX ») : colonnes, formulaires, vues, une app « ROLIX Atelier SAV », des rôles et un flux de décision SAV. Il sert aux commerciaux, à l'atelier et à l'équipe qualité.
-- **Le site client en C#** (ASP.NET Core 8, dossier [`site/RolixSite`](../../site/RolixSite)), branché sur le même Dataverse. Il remplace le site Power Pages et sert aux clients : catalogue, demande de devis, retour sous garantie, suivi de réparation.
+- **Le site client en C#** (ASP.NET Core 8, dossier [`site/RolixSite`](../site/RolixSite)), branché sur le même Dataverse. Il remplace le site Power Pages et sert aux clients : catalogue, demande de devis, retour sous garantie, suivi de réparation.
 
 | ID | User story | Utilisateur | Force | Où | Statut |
 | --- | --- | --- | --- | --- | --- |
@@ -46,11 +46,11 @@ flowchart TB
     DV -- "à chaque décision SAV" --> PA["Power Automate<br/>tâche atelier, ou note + annulation"]
 ```
 
-Le détail des composants créés est dans [`dynamics/README.md`](../../dynamics/README.md).
+Le détail des composants créés est dans [`dynamics/README.md`](../dynamics/README.md).
 
 ## Détail par user story
 
-Chaque fiche donne ce qui a été construit, les étapes pour le tester, puis le résultat du test. Les tests côté client se font sur le site lancé en local (http://localhost:5093, voir [le README du site](../../site/RolixSite/README.md)).
+Chaque fiche donne ce qui a été construit, les étapes pour le tester, puis le résultat du test. Les tests côté client se font sur le site lancé en local (http://localhost:5093, voir [le README du site](../site/RolixSite/README.md)).
 
 ### US-01 Client : consulter la liste des produits
 
