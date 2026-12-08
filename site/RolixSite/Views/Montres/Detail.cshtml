@@ -1,0 +1,50 @@
+@model Montre
+@{
+    ViewData["Title"] = Model.Nom;
+    ViewData["Description"] = Model.Description;
+    var autres = (List<Montre>)ViewBag.Autres;
+}
+
+<div class="conteneur page">
+    <p class="fil"><a asp-action="Index">Montres</a> / <a asp-action="Index" asp-route-collection="@Model.CollectionId">@Model.CollectionNom</a></p>
+
+    <article class="fiche">
+        <div class="fiche-cadran">
+            @Cadran.Svg(Model.Materiau, "fiche", vivant: true, titre: Model.Nom)
+        </div>
+        <div class="fiche-texte">
+            <h1>@Model.Nom</h1>
+            <p class="fiche-ref">Référence @Model.Reference</p>
+            <p class="fiche-prix">@Model.PrixAffiche</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="chapo">@Model.Description</p>
+            }
+
+            <dl class="caracteristiques">
+                <div><dt>Mouvement</dt><dd>@(Model.Mouvement ?? "Non communiqué")</dd></div>
+                <div><dt>Boîtier</dt><dd>@(Model.Materiau ?? "Non communiqué")</dd></div>
+                <div><dt>Diamètre</dt><dd>@(Model.Diametre is int d ? $"{d} mm" : "Non communiqué")</dd></div>
+                <div><dt>Étanchéité</dt><dd>@(Model.Etancheite is int e ? $"{e} m" : "Non communiqué")</dd></div>
+                <div><dt>Réserve de marche</dt><dd>@(Model.ReserveMarche is int r ? $"{r} heures" : "Non communiqué")</dd></div>
+            </dl>
+
+            <div class="actions">
+                <a class="bouton" asp-controller="Devis" asp-action="Index" asp-route-montre="@Model.Id">Demander un devis pour cette montre</a>
+            </div>
+        </div>
+    </article>
+
+    @if (autres.Count > 0)
+    {
+        <section aria-labelledby="titre-autres">
+            <h2 id="titre-autres" class="titre-section">Dans la même collection</h2>
+            <ul class="grille-montres">
+                @foreach (var m in autres)
+                {
+                    <partial name="_CarteMontre" model="m" />
+                }
+            </ul>
+        </section>
+    }
+</div>

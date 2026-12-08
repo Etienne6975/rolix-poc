@@ -1,0 +1,62 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.Options;
+using RolixSite.Options;
+using RolixSite.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllersWithViews();
+builder.Services.AddMemoryCache();
+builder.Services.Configure<DataverseOptions>(builder.Configuration.GetSection(DataverseOptions.Section));
+
+// Dataverse si la connexion est configurée, sinon données de démonstration.
+builder.Services.AddHttpClient<DataverseClient>();
+var dvOptions = builder.Configuration.GetSection(DataverseOptions.Section).Get<DataverseOptions>() ?? new();
+if (dvOptions.UsesDeviceLogin && !dvOptions.DemoMode)
+{
+    // Connexion par code : démarre au lancement pour afficher le code dans la console.
+    builder.Services.AddSingleton<DeviceLoginTokenProvider>();
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<DeviceLoginTokenProvider>());
+}
+builder.Services.AddSingleton<DemoRepository>();
+builder.Services.AddTransient<DataverseRepository>();
+builder.Services.AddTransient<IRolixRepository>(sp =>
+{
+    var o = sp.GetRequiredService<IOptions<DataverseOptions>>().Value;
+    return o.IsConfigured && !o.DemoMode
+        ? sp.GetRequiredService<DataverseRepository>()
+        : sp.GetRequiredService<DemoRepository>();
+});
+
+var app = builder.Build();
+
+var opts = app.Services.GetRequiredService<IOptions<DataverseOptions>>().Value;
+if (opts.IsConfigured && !opts.DemoMode)
+    app.Logger.LogInformation("ROLIX : données lues dans Dataverse ({Url}), authentification {Auth}",
+        opts.Url, opts.ModeAuthentification);
+else
+    app.Logger.LogInformation("ROLIX : mode démonstration (connexion Dataverse non configurée)");
+
+var fr = new CultureInfo("fr-CH");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(fr),
+    SupportedCultures = [fr],
+    SupportedUICultures = [fr],
+});
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+app.UseStatusCodePagesWithReExecute("/Home/Introuvable");
+app.UseStaticFiles();
+app.UseRouting();
+
+app.MapGet("/favicon.ico", () => Results.Redirect("/favicon.svg", permanent: true));
+app.MapControllerRoute("montre", "montres/{id:guid}", new { controller = "Montres", action = "Detail" });
+app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();

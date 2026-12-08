@@ -1,0 +1,9 @@
+@model Montre
+<li class="montre">
+    <a asp-route="montre" asp-route-id="@Model.Id" class="montre-lien">
+        <span class="montre-cadran">@Cadran.Svg(Model.Materiau, "c" + Model.Id.ToString("N"), titre: Model.Nom)</span>
+        <span class="montre-nom">@Model.Nom</span>
+        <span class="montre-meta">@Model.Materiau, @Model.Diametre mm</span>
+        <span class="montre-prix">@Model.PrixAffiche</span>
+    </a>
+</li>

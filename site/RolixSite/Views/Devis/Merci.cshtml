@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Demande de devis envoyée";
+    var montre = TempData["Montre"] as string;
+    var prenom = TempData["Prenom"] as string;
+}
+
+<div class="conteneur page confirmation">
+    <h1>Demande de devis envoyée</h1>
+    <p class="chapo">
+        Merci@(string.IsNullOrWhiteSpace(prenom) ? "" : " " + prenom).
+        @(montre is null ? "Votre demande" : $"Votre demande pour la {montre}") est arrivée chez nos conseillers.
+        Vous serez rappelé sous 48 heures.
+    </p>
+    <div class="actions">
+        <a class="bouton" asp-controller="Montres" asp-action="Index">Revenir aux montres</a>
+        <a class="bouton bouton-discret" asp-controller="Boutiques" asp-action="Index">Voir nos boutiques</a>
+    </div>
+</div>
