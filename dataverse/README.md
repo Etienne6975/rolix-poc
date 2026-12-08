@@ -66,12 +66,20 @@ Chaque « En tant que… » des user stories correspond à un rôle et à une ap
 | Profil des user stories | Rôle | Accès |
 | --- | --- | --- |
 | Atelier | ROLIX - Atelier | Demandes SAV : lecture, mise à jour de l'étape, du diagnostic et des travaux |
-| Équipe qualité | ROLIX - Qualité SAV | Demandes SAV : décision de prise en charge, suivi des retours |
-| Commercial | Commercial (Dynamics) + ROLIX - Gestionnaire Clients | Produits, opportunités, devis |
+| Équipe qualité | ROLIX - Qualité SAV | App ROLIX Atelier SAV : demandes SAV en lecture et écriture (décision de prise en charge) ; pas d'accès aux devis, prospects, opportunités ni factures |
+| Commercial | Salesperson (Dynamics) + ROLIX - Commercial | App ROLIX CRM : produits et collections, prospects, opportunités, devis, factures ; demandes SAV en lecture seule |
 | Boutiques | ROLIX - Accès app Geneviève / Lausagne, ROLIX - Magasinier | Application de la boutique |
 | Direction | ROLIX - Directeur | Tout le CRM en lecture, tableaux de bord |
 | Site web | ROLIX - Site web | Utilisateur d'application du site (lecture catalogue, création prospects, contacts, demandes SAV) |
 | Client | Compte du site = fiche contact | Uniquement ses propres demandes, devis, commandes et factures (contrôlé par le site) |
+
+Utilisateurs de démonstration (tous avec le rôle « Utilisateur de base ») :
+
+| Utilisateur | Rôle métier |
+| --- | --- |
+| Gautier Fayard | Commercial : Salesperson + ROLIX - Commercial |
+| Achille Dutel | Équipe qualité : ROLIX - Qualité SAV |
+| Etienne Masson | Administrateur système + ROLIX - Directeur |
 
 ## Flux Power Automate
 
