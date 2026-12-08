@@ -39,6 +39,13 @@ public record Montre(
 }
 
 /// <summary>Paramètres du partiel _VisuelMontre (photo ou cadran).</summary>
+/// <summary>Prix affiché aux clients : « 42 000 CHF » (pas de centimes, séparateur de milliers suisse).</summary>
+public static class Prix
+{
+    private static readonly System.Globalization.CultureInfo Ch = System.Globalization.CultureInfo.GetCultureInfo("fr-CH");
+    public static string? Affiche(decimal? montant) => montant is decimal m ? m.ToString("#,##0", Ch) + " CHF" : null;
+}
+
 public record VisuelMontre(Montre Montre, string Id, bool Vivant, string Taille);
 
 public record Boutique(Guid Id, string Nom, string? Adresse, string? Ville, string? Telephone, string? Email);

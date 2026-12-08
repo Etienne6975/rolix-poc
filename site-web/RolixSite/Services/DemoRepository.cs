@@ -61,7 +61,7 @@ public class DemoRepository(IWebHostEnvironment env) : IRolixRepository
     private static Montre M(int n, string nom, string reference, decimal prix, Collection c, string mouvement,
         string materiau, int diametre, int etancheite, int reserve, string description) =>
         new(Guid.Parse($"30000000-0000-0000-0000-{n:D12}"), nom, reference, prix,
-            prix.ToString("N2", CultureInfo.GetCultureInfo("fr-CH")) + " CHF", description,
+            Prix.Affiche(prix)!, description,
             c.Id, c.Nom, mouvement, materiau, diametre, etancheite, reserve);
 
     public bool EstConnecte => false;
@@ -128,7 +128,7 @@ public class DemoRepository(IWebHostEnvironment env) : IRolixRepository
     {
         var client = await GetClientAsync(contactId, ct) ?? throw new InvalidOperationException("Compte introuvable.");
         var demo = contactId == DemoContact;
-        var chf = (decimal v) => v.ToString("#,##0.00", CultureInfo.GetCultureInfo("fr-CH")) + " CHF";
+        var chf = (decimal v) => Prix.Affiche(v)!;
         return new EspaceClient(
             client,
             Demandes.Values.Where(d => d.Contact == contactId).Select(d => d.Suivi).OrderByDescending(d => d.CreeLe).ToList(),

@@ -1,4 +1,4 @@
-@model EspaceClient?
+﻿@model EspaceClient?
 @{
     ViewData["Title"] = "Mon compte";
     string PriseEnCharge(SuiviResultat d) => d.Cloturee ? "Terminée"
@@ -82,9 +82,10 @@
                     <tbody>
                         @foreach (var d in Model.Devis)
                         {
-                            <tr><td>@d.Numero</td><td>@d.Nom</td><td>@d.Date.ToString("d MMM yyyy")</td><td>@d.Statut</td><td class="num">@d.Montant</td></tr>
+                            <tr><td>@d.Numero</td><td>@d.Nom</td><td>@d.Date.ToString("d MMM yyyy")</td><td>@(d.Statut == "Brouillon" ? "En préparation" : d.Statut)</td><td class="num">@d.Montant</td></tr>
                         }
-                        @foreach (var d in Model.DemandesDevis)
+                        @* Anciennes demandes (avant le devis automatique) : affichées seulement si aucun devis ne porte le même nom. *@
+                        @foreach (var d in Model.DemandesDevis.Where(x => !Model.Devis.Any(q => q.Nom == x.Sujet)))
                         {
                             <tr><td>Demande</td><td>@(d.Montre ?? d.Sujet)</td><td>@d.Date.ToString("d MMM yyyy")</td><td>En préparation</td><td class="num"></td></tr>
                         }

@@ -48,7 +48,7 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
         r.Str("name") ?? "",
         r.Str("productnumber") ?? "",
         r.Dec("price"),
-        r.Formatted("price"),
+        Prix.Affiche(r.Dec("price")),
         r.Str("description"),
         r.Id("_rlx_collectionid_value"),
         r.Formatted("_rlx_collectionid_value"),
@@ -109,6 +109,36 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
             ["parentcontactid@odata.bind"] = $"/contacts({contactId})",
             ["rlx_ProduitSouhaite@odata.bind"] = f.MontreId is null ? null : $"/products({f.MontreId})",
         }, "leadid", ct);
+
+        // US-02 (revue du Sprint 1) : la demande doit apparaître comme un devis dans le CRM.
+        // Devis en brouillon pour le client, avec la montre au prix de la liste de prix : le commercial le complète puis l'active.
+        if (montre is null) return;
+        var produit = (await dv.GetListAsync(
+            $"products?$select=_pricelevelid_value,_defaultuomid_value&$filter=productid eq {montre.Id}", ct)).FirstOrDefault();
+        var listePrix = produit.ValueKind == JsonValueKind.Object ? produit.Id("_pricelevelid_value") : null;
+        var unite = produit.ValueKind == JsonValueKind.Object ? produit.Id("_defaultuomid_value") : null;
+        if (listePrix is null || unite is null) return;
+
+        var devis = await dv.CreateAsync("quotes", new Dictionary<string, object?>
+        {
+            ["name"] = $"Demande de devis web - {montre.Nom}",
+            ["customerid_contact@odata.bind"] = $"/contacts({contactId})",
+            ["pricelevelid@odata.bind"] = $"/pricelevels({listePrix})",
+            ["description"] = string.Join("\n", new[]
+            {
+                "Demande faite sur le site ROLIX.",
+                string.IsNullOrWhiteSpace(f.Telephone) ? null : $"Téléphone : {f.Telephone}",
+                string.IsNullOrWhiteSpace(f.Message) ? null : $"Message du client : {f.Message}",
+            }.Where(l => l is not null)),
+        }, "quoteid", ct);
+        await dv.CreateAsync("quotedetails", new Dictionary<string, object?>
+        {
+            ["quoteid@odata.bind"] = $"/quotes({devis.Id("quoteid")})",
+            ["productid@odata.bind"] = $"/products({montre.Id})",
+            ["uomid@odata.bind"] = $"/uoms({unite})",
+            ["quantity"] = 1,
+            ["ispriceoverridden"] = false,
+        }, "quotedetailid", ct);
     }
 
     public async Task<string> CreerDemandeSavAsync(DemandeSavForm f, Guid contactId, CancellationToken ct = default)
@@ -237,7 +267,7 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
         await Task.WhenAll(sav, leads, devis, commandes, factures);
 
         static List<DocumentClient> Docs(List<JsonElement> rows, string colNumero) => rows.Select(r => new DocumentClient(
-            r.Str(colNumero) ?? "", r.Str("name") ?? "", r.Formatted("statuscode"), r.Formatted("totalamount"), Date(r))).ToList();
+            r.Str(colNumero) ?? "", r.Str("name") ?? "", r.Formatted("statuscode"), Prix.Affiche(r.Dec("totalamount")), Date(r))).ToList();
 
         return new EspaceClient(
             client,
