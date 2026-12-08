@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Met le site client ROLIX en ligne sur Azure App Service (offre gratuite F1, Linux, .NET 8).
+# Met le site client ROLIX en ligne sur Azure App Service (offre gratuite F1, Linux, .NET le plus recent).
 # A lancer dans Azure Cloud Shell (Bash) :  curl -sL https://raw.githubusercontent.com/Etienne6975/rolix-poc/main/deploy/deployer-azure.sh | bash
 set -euo pipefail
 APP="${APP:-rolix-site-emasson}"
@@ -14,7 +14,7 @@ EXISTANT=$(az webapp list --query "[?name=='$APP'].resourceGroup | [0]" -o tsv)
 if [ -n "$EXISTANT" ]; then
   RG="$EXISTANT"; echo "Le site $APP existe deja (groupe $RG) : simple redeploiement."
 else
-  for L in francecentral westeurope northeurope swedencentral germanywestcentral; do
+  for L in swedencentral francecentral westeurope northeurope germanywestcentral; do
     if az group create -n "rolix-rg-$L" -l "$L" -o none 2>/dev/null \
        && az appservice plan create -g "rolix-rg-$L" -n rolix-plan --is-linux --sku F1 -l "$L" -o none 2>/dev/null; then
       RG="rolix-rg-$L"; REGION="$L"; break
@@ -26,7 +26,10 @@ else
   echo "Region : $REGION"
 
   echo "== 3/5 Application web $APP"
-  az webapp create -g "$RG" -p rolix-plan -n "$APP" --runtime "DOTNETCORE:8.0" -o none
+  # Version .NET la plus recente proposee par Azure (le site, compile en .NET 8, accepte une version superieure).
+  RUNTIME=$(az webapp list-runtimes --os-type linux -o tsv | tr '\t' '\n' | grep -i '^DOTNETCORE:' | sort -t: -k2 -V | tail -1)
+  echo "Runtime : $RUNTIME"
+  az webapp create -g "$RG" -p rolix-plan -n "$APP" --runtime "$RUNTIME" -o none
 fi
 
 echo "== 4/5 Configuration"
