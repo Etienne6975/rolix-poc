@@ -169,13 +169,12 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
 
         var created = await dv.CreateAsync("incidents", new Dictionary<string, object?>
         {
-            ["title"] = $"{type} - {montre?.Nom ?? "montre"} ({f.NumeroSerie})",
+            ["title"] = $"{type} - {montre?.Nom ?? "montre"}",
             ["customerid_contact@odata.bind"] = $"/contacts({contactId})",
             ["rlx_typedemande"] = f.TypeDemande,
             ["caseorigincode"] = Choix.OrigineIncidentWeb,
             ["rlx_priseencharge"] = Choix.PriseEnChargeAValider,
             ["productid@odata.bind"] = f.MontreId is null ? null : $"/products({f.MontreId})",
-            ["rlx_numeroserie"] = f.NumeroSerie,
             ["rlx_dateachat"] = f.DateAchat?.ToString("yyyy-MM-dd"),
             ["rlx_BoutiqueId@odata.bind"] = f.BoutiqueId is null ? null : $"/sites({f.BoutiqueId})",
             ["description"] = f.Description,

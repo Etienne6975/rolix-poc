@@ -62,11 +62,6 @@ public class DemandeSavForm
     [Required(ErrorMessage = "Choisissez le modèle de votre montre.")]
     public Guid? MontreId { get; set; }
 
-    [Display(Name = "Numéro de série")]
-    [Required(ErrorMessage = "Le numéro de série est gravé au dos du boîtier.")]
-    [StringLength(40)]
-    public string NumeroSerie { get; set; } = "";
-
     [Display(Name = "Date d'achat")]
     [DataType(DataType.Date)]
     public DateTime? DateAchat { get; set; }

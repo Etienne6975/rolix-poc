@@ -46,17 +46,10 @@
             </select>
             <span asp-validation-for="MontreId" class="erreur"></span>
         </div>
-        <div class="champs-2">
-            <div class="champ">
-                <label asp-for="NumeroSerie"></label>
-                <input asp-for="NumeroSerie" placeholder="Ex. RLX-C7-04812" />
-                <span asp-validation-for="NumeroSerie" class="erreur"></span>
-            </div>
-            <div class="champ">
-                <label asp-for="DateAchat"></label>
-                <input asp-for="DateAchat" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
-                <span asp-validation-for="DateAchat" class="erreur"></span>
-            </div>
+        <div class="champ">
+            <label asp-for="DateAchat"></label>
+            <input asp-for="DateAchat" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="DateAchat" class="erreur"></span>
         </div>
         <div class="champ">
             <label asp-for="BoutiqueId"></label>
@@ -74,16 +67,6 @@
             <span asp-validation-for="Description" class="erreur"></span>
         </div>
 
-        <h2 class="sous-titre">Vos coordonnées</h2>
-        <div class="client-identite">
-            <p>Demande au nom de <strong>@User.Identity!.Name</strong> (@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value).
-                Elle sera reliée à votre compte.</p>
-            <div class="champ">
-                <label asp-for="Telephone">Téléphone pour vous joindre</label>
-                <input asp-for="Telephone" type="tel" autocomplete="tel" />
-                <span asp-validation-for="Telephone" class="erreur"></span>
-            </div>
-        </div>
 
         <div class="piege" aria-hidden="true">
             <label for="SiteWeb">Ne pas remplir</label>

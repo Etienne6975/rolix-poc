@@ -35,15 +35,6 @@
             <span asp-validation-for="MontreId" class="erreur"></span>
         </div>
 
-        <div class="client-identite">
-            <p>Demande au nom de <strong>@User.Identity!.Name</strong> (@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value).
-                Elle sera reliée à votre compte.</p>
-            <div class="champ">
-                <label asp-for="Telephone">Téléphone pour vous joindre</label>
-                <input asp-for="Telephone" type="tel" autocomplete="tel" />
-                <span asp-validation-for="Telephone" class="erreur"></span>
-            </div>
-        </div>
 
         <div class="champ">
             <label asp-for="Message"></label>
