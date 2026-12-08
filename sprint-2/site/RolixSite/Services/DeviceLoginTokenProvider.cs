@@ -38,8 +38,12 @@ public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<D
     private readonly IDataProtector _protecteur = protection.CreateProtector("RolixSite.ConnexionCrm");
 
     /// <summary>Fichier où la connexion est gardée entre deux démarrages (chiffré par ASP.NET Core Data Protection).</summary>
+    /// Sur Azure App Service : /home/data (stockage persistant, hors du dossier du site).
     private static readonly string FichierConnexion = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RolixSite", "connexion-crm.dat");
+        Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME") is not null && Environment.GetEnvironmentVariable("HOME") is { } home
+            ? Path.Combine(home, "data", "rolix")
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RolixSite"),
+        "connexion-crm.dat");
 
     private string Authority => $"https://login.microsoftonline.com/{_o.TenantId}/oauth2/v2.0";
     private string Scope => $"{_o.Url.TrimEnd('/')}/user_impersonation offline_access";
