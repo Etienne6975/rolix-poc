@@ -15,7 +15,16 @@ public record Montre(
     string? Materiau,
     int? Diametre,
     int? Etancheite,
-    int? ReserveMarche);
+    int? ReserveMarche)
+{
+    /// <summary>Version de la photo (horodatage du CRM) ; null si la montre n'a pas de photo.</summary>
+    public string? PhotoVersion { get; init; }
+
+    public bool APhoto => PhotoVersion is not null;
+}
+
+/// <summary>Paramètres du partiel _VisuelMontre (photo ou cadran).</summary>
+public record VisuelMontre(Montre Montre, string Id, bool Vivant, string Taille);
 
 public record Boutique(Guid Id, string Nom, string? Adresse, string? Ville, string? Telephone, string? Email);
 

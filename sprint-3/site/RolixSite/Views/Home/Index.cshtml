@@ -1,4 +1,4 @@
-@{
+﻿@{
     var collections = (IReadOnlyList<Collection>)ViewBag.Collections;
     var montres = (IReadOnlyList<Montre>)ViewBag.Montres;
     // Nos nouveautés : trois produits mis à la une, un par collection, sinon les trois premiers du catalogue.
@@ -6,6 +6,7 @@
         .Select(c => montres.FirstOrDefault(m => m.CollectionId == c.Id))
         .Where(m => m is not null).Cast<Montre>().Take(3).ToList();
     if (une.Count < 3) une = une.Concat(montres.Except(une)).Take(3).ToList();
+    var geneveLac = montres.FirstOrDefault(m => m.Reference == "RLX-LIM-002");
 }
 
 <section class="hero">
@@ -61,25 +62,33 @@
     <h2 id="titre-actualites">Actualités</h2>
 
     <article class="actu">
-        <div class="actu-visuel">@Cadran.Svg("Or rose 18 carats", "actu1", titre: "Cadran de la collection Éditions limitées")</div>
+        <div class="actu-visuel@(geneveLac?.APhoto == true ? " actu-photo" : "")">
+            @if (geneveLac is not null)
+            {
+                @await Html.PartialAsync("_VisuelMontre", new VisuelMontre(geneveLac, "actu1", false, "(max-width: 860px) 90vw, 24rem"))
+            }
+        </div>
         <div class="actu-texte">
-            <h3>Une édition limitée en or rose</h3>
-            <p>La manufacture présente une série numérotée en or rose 18 carats, réservée aux boutiques de Genève et Lausanne. Chaque pièce est remontée et réglée à la main.</p>
-            <a asp-controller="Montres" asp-action="Index">Voir la collection</a>
+            <h3>Genève Lac, 50 exemplaires</h3>
+            <p>Un cadran en nacre bleue inspiré du Léman, dans un boîtier en or blanc de 37 mm. La série est numérotée et réservée à nos boutiques de Genève et Lausanne.</p>
+            @if (geneveLac is not null)
+            {
+                <a asp-route="montre" asp-route-id="@geneveLac.Id">Découvrir la montre</a>
+            }
         </div>
     </article>
 
     <article class="actu actu-inverse">
-        <div class="actu-visuel">@Cadran.Svg("Acier", "actu2", titre: "Cadran acier en révision à l'atelier")</div>
+        <div class="actu-visuel actu-photo"><img src="~/img/atelier.jpg" alt="Un horloger ROLIX révise un mouvement à l'établi, face au lac de Genève" width="1600" height="1067" loading="lazy" decoding="async" /></div>
         <div class="actu-texte">
             <h3>L'atelier passe au suivi en ligne</h3>
-            <p>Garantie, réparation ou révision : déclarez votre demande en ligne, puis suivez chaque étape de l'atelier avec votre numéro de demande.</p>
+            <p>Garantie, réparation ou révision : déclarez votre demande depuis votre compte, puis suivez chaque étape de l'atelier, du diagnostic à la fin de la réparation.</p>
             <a asp-controller="Service" asp-action="Index">Faire une demande</a>
         </div>
     </article>
 
     <article class="actu">
-        <div class="actu-visuel">@Cadran.Svg("Titane", "actu3", titre: "Cadran titane de la collection Sportive")</div>
+        <div class="actu-visuel actu-photo"><img src="~/img/boutique.jpg" alt="Intérieur d'une boutique ROLIX : vitrines et table de conseil" width="1600" height="1067" loading="lazy" decoding="async" /></div>
         <div class="actu-texte">
             <h3>Nos boutiques vous accueillent</h3>
             <p>Essayez nos modèles, déposez votre montre pour l'atelier ou préparez votre devis avec un conseiller, sur rendez-vous ou sans.</p>

@@ -11,6 +11,9 @@ public interface IRolixRepository
     Task<IReadOnlyList<Montre>> GetMontresAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Boutique>> GetBoutiquesAsync(CancellationToken ct = default);
 
+    /// <summary>Photo de la montre (colonne image rlx_photo du produit), null si aucune.</summary>
+    Task<byte[]?> GetPhotoAsync(Guid montreId, CancellationToken ct = default);
+
     /// <summary>US-02 : crée un prospect (origine Web) relié au contact du client connecté.</summary>
     Task CreerDemandeDevisAsync(DemandeDevisForm form, Guid contactId, CancellationToken ct = default);
 

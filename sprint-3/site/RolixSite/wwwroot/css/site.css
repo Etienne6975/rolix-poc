@@ -378,3 +378,24 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .tableau tr { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .9rem 0; border-bottom: 1px solid var(--filet); }
   .tableau td { border: 0; padding: 0; }
 }
+
+/* Photos (montres lues dans le CRM, ambiances) */
+.photo-montre { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.montre-cadran.avec-photo, .fiche-cadran.avec-photo { padding: 0; border-radius: var(--rayon); overflow: hidden; background: #e4e6e9; }
+.montre-cadran.avec-photo .photo-montre { transition: transform .6s cubic-bezier(.2, .7, .1, 1); }
+.montre-lien:hover .avec-photo .photo-montre { transform: scale(1.03); }
+.actu:has(.actu-photo) { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
+.actu-inverse:has(.actu-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); }
+.actu-visuel.actu-photo { border-radius: var(--rayon); padding: 0; aspect-ratio: 4 / 3; overflow: hidden; background: #e4e6e9; }
+.actu-photo img, .actu-photo .photo-montre { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; display: block; }
+.bandeau-photo { margin: 0 0 3.5rem; border-radius: var(--rayon); overflow: hidden; aspect-ratio: 21 / 8; }
+.bandeau-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.duo-photo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 3.5rem 0 1rem; }
+.duo-photo img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--rayon); display: block; }
+@media (max-width: 860px) {
+  .actu:has(.actu-photo), .actu-inverse:has(.actu-photo) { grid-template-columns: minmax(0, 1fr); }
+  .actu-visuel.actu-photo { max-width: none; }
+  .bandeau-photo { aspect-ratio: 16 / 9; }
+  .duo-photo { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .montre-cadran.avec-photo .photo-montre { transition: none; } }

@@ -1,4 +1,4 @@
-@model IReadOnlyList<Boutique>
+﻿@model IReadOnlyList<Boutique>
 @{ ViewData["Title"] = "Nos boutiques"; }
 
 <div class="conteneur page">
@@ -6,6 +6,10 @@
         <h1>Nos boutiques</h1>
         <p class="chapo">Essayez nos montres, déposez votre montre pour l'atelier ou préparez votre devis avec un conseiller.</p>
     </header>
+
+    <figure class="bandeau-photo">
+        <img src="~/img/boutique.jpg" alt="Intérieur d'une boutique ROLIX : vitrines et table de conseil" width="1600" height="1067" decoding="async" />
+    </figure>
 
     <ul class="boutiques">
         @foreach (var b in Model)

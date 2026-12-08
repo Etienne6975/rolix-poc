@@ -136,6 +136,17 @@ public class DataverseClient
         return doc.RootElement.Clone();
     }
 
+    /// <summary>GET d'un contenu binaire (fichier, image) ; null s'il est vide ou absent.</summary>
+    public async Task<byte[]?> GetBytesAsync(string path, CancellationToken ct = default)
+    {
+        using var req = await BuildAsync(HttpMethod.Get, path, ct);
+        using var resp = await _http.SendAsync(req, ct);
+        if (resp.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.NoContent) return null;
+        if (!resp.IsSuccessStatusCode) throw Error("GET", path, resp, await resp.Content.ReadAsStringAsync(ct));
+        var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
+        return bytes.Length == 0 ? null : bytes;
+    }
+
     /// <summary>PATCH d'une ligne existante.</summary>
     public async Task UpdateAsync(string entitySet, Guid id, Dictionary<string, object?> data, CancellationToken ct = default)
     {

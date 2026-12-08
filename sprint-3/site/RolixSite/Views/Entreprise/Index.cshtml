@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "Notre entreprise";
     var boutiques = (IReadOnlyList<Boutique>)ViewBag.Boutiques;
 }
@@ -8,6 +8,10 @@
         <h1>Notre entreprise</h1>
         <p class="chapo">ROLIX est une manufacture horlogère fondée à Genève en 1897. Nous concevons, assemblons et entretenons nos montres dans nos propres ateliers.</p>
     </header>
+
+    <figure class="bandeau-photo">
+        <img src="~/img/geneve.jpg" alt="Genève au petit matin, la vieille ville et le jet d'eau sur le lac" width="1600" height="1067" decoding="async" />
+    </figure>
 
     <section class="entreprise" aria-label="Notre savoir-faire">
         <div>
@@ -26,6 +30,10 @@
 
     @if (boutiques.Count > 0)
     {
+        <div class="duo-photo">
+            <img src="~/img/atelier.jpg" alt="Un horloger ROLIX révise un mouvement à l'établi" width="1600" height="1067" loading="lazy" decoding="async" />
+            <img src="~/img/boutique.jpg" alt="Intérieur d'une boutique ROLIX" width="1600" height="1067" loading="lazy" decoding="async" />
+        </div>
         <h2 class="sous-titre">Nos boutiques</h2>
         <ul class="boutiques">
             @foreach (var b in boutiques)

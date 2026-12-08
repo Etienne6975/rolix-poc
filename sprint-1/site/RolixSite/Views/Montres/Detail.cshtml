@@ -1,4 +1,4 @@
-@model Montre
+﻿@model Montre
 @{
     ViewData["Title"] = Model.Nom;
     ViewData["Description"] = Model.Description;
@@ -9,8 +9,8 @@
     <p class="fil"><a asp-action="Index">Montres</a> / <a asp-action="Index" asp-route-collection="@Model.CollectionId">@Model.CollectionNom</a></p>
 
     <article class="fiche">
-        <div class="fiche-cadran">
-            @Cadran.Svg(Model.Materiau, "fiche", vivant: true, titre: Model.Nom)
+        <div class="fiche-cadran@(Model.APhoto ? " avec-photo" : "")">
+            @await Html.PartialAsync("_VisuelMontre", new VisuelMontre(Model, "fiche", true, "(max-width: 860px) 90vw, 36rem"))
         </div>
         <div class="fiche-texte">
             <h1>@Model.Nom</h1>

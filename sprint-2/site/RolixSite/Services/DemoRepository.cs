@@ -8,7 +8,7 @@ namespace RolixSite.Services;
 /// Données de démonstration (copie du catalogue du CRM ROLIX) utilisées tant que
 /// la connexion Dataverse n'est pas configurée. Les demandes sont gardées en mémoire.
 /// </summary>
-public class DemoRepository : IRolixRepository
+public class DemoRepository(IWebHostEnvironment env) : IRolixRepository
 {
     private static readonly Collection Royale = new(Guid.Parse("10000000-0000-0000-0000-000000000001"), "Collection Royale",
         "Collection phare : art horloger raffiné et matériaux précieux, réservée aux connaisseurs.", "Prestige");
@@ -70,7 +70,18 @@ public class DemoRepository : IRolixRepository
         Task.FromResult<IReadOnlyList<Collection>>(Collections);
 
     public Task<IReadOnlyList<Montre>> GetMontresAsync(CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Montre>>(Montres);
+        Task.FromResult<IReadOnlyList<Montre>>(Montres
+            .Select(m => File.Exists(CheminPhoto(m)) ? m with { PhotoVersion = "demo" } : m).ToList());
+
+    /// <summary>En démonstration, les photos sont les copies de wwwroot/img/montres (mêmes images que dans le CRM).</summary>
+    private string CheminPhoto(Montre m) =>
+        Path.Combine(env.WebRootPath, "img", "montres", m.Reference.ToLowerInvariant() + ".jpg");
+
+    public async Task<byte[]?> GetPhotoAsync(Guid montreId, CancellationToken ct = default)
+    {
+        var m = Montres.FirstOrDefault(x => x.Id == montreId);
+        return m is not null && File.Exists(CheminPhoto(m)) ? await File.ReadAllBytesAsync(CheminPhoto(m), ct) : null;
+    }
 
     public Task<IReadOnlyList<Boutique>> GetBoutiquesAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Boutique>>(Boutiques);

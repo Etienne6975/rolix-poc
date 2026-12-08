@@ -74,6 +74,7 @@ app.UseAuthorization();
 
 app.MapGet("/favicon.ico", () => Results.Redirect("/favicon.svg", permanent: true));
 app.MapControllerRoute("montre", "montres/{id:guid}", new { controller = "Montres", action = "Detail" });
+app.MapControllerRoute("photo", "montres/{id:guid}/photo", new { controller = "Montres", action = "Photo" });
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

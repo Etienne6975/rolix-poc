@@ -1,0 +1,12 @@
+﻿@model VisuelMontre
+@* Photo de la montre (CRM) si elle existe, sinon le cadran dessiné aux couleurs de la matière. *@
+@if (Model.Montre.APhoto)
+{
+    <img class="photo-montre" src="@Url.RouteUrl("photo", new { id = Model.Montre.Id, v = Model.Montre.PhotoVersion })"
+         alt="@Model.Montre.Nom, boîtier @Model.Montre.Materiau" width="900" height="900"
+         sizes="@Model.Taille" loading="lazy" decoding="async" />
+}
+else
+{
+    @Cadran.Svg(Model.Montre.Materiau, Model.Id, vivant: Model.Vivant, titre: Model.Montre.Nom)
+}

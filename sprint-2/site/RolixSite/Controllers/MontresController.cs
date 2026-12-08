@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using RolixSite.Services;
 
 namespace RolixSite.Controllers;
@@ -13,6 +13,14 @@ public class MontresController(IRolixRepository repo) : Controller
         ViewBag.Collections = collections;
         ViewBag.CollectionActive = collections.FirstOrDefault(c => c.Id == collection);
         return View(collection is null ? montres : montres.Where(m => m.CollectionId == collection).ToList());
+    }
+
+    /// <summary>Photo de la montre lue dans le CRM. L'adresse contient la version : le navigateur peut la garder en cache.</summary>
+    [ResponseCache(Duration = 31536000, Location = ResponseCacheLocation.Any)]
+    public async Task<IActionResult> Photo(Guid id, CancellationToken ct)
+    {
+        var photo = await repo.GetPhotoAsync(id, ct);
+        return photo is null ? NotFound() : File(photo, "image/jpeg");
     }
 
     public async Task<IActionResult> Detail(Guid id, CancellationToken ct)

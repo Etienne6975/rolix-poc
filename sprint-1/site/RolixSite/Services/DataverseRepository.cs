@@ -36,7 +36,7 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
             // (exclut les prestations comme la révision).
             var rows = await dv.GetListAsync(
                 "products?$select=productid,name,productnumber,price,description,_rlx_collectionid_value," +
-                "rlx_mouvement,rlx_materiau,rlx_diametre,rlx_etancheite,rlx_reservemarche" +
+                "rlx_mouvement,rlx_materiau,rlx_diametre,rlx_etancheite,rlx_reservemarche,rlx_photo_timestamp" +
                 "&$filter=statecode eq 0 and rlx_mouvement ne null&$orderby=price desc", ct);
             return rows.Select(ToMontre).ToList();
         })!;
@@ -54,7 +54,15 @@ public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOption
         r.Str("rlx_materiau"),
         r.Int("rlx_diametre"),
         r.Int("rlx_etancheite"),
-        r.Int("rlx_reservemarche"));
+        r.Int("rlx_reservemarche"))
+    {
+        // L'horodatage change à chaque nouvelle photo : il sert de version dans l'adresse de l'image.
+        PhotoVersion = r.TryGetProperty("rlx_photo_timestamp", out var t) && t.ValueKind == JsonValueKind.Number
+            ? t.GetRawText() : null,
+    };
+
+    public Task<byte[]?> GetPhotoAsync(Guid montreId, CancellationToken ct = default) =>
+        dv.GetBytesAsync($"products({montreId})/rlx_photo/$value?size=full", ct);
 
     public Task<IReadOnlyList<Boutique>> GetBoutiquesAsync(CancellationToken ct = default) =>
         cache.GetOrCreateAsync<IReadOnlyList<Boutique>>("boutiques", async entry =>
