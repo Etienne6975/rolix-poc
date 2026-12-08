@@ -10,7 +10,7 @@ Cinq clients du CRM ont un compte sur le site, avec le mot de passe `Rolix2026!`
 | Elena Rossi | elena.rossi@exemple.ch | CAS-01010 garantie Genève Lac, « Diagnostic » ; CAS-01003 terminée | QUO-01002 Grande Complication | ORD-01010 / INV-01003 Édition Limitée Genève Lac |
 | Sophie Keller | sophie.keller@exemple.ch | CAS-01011 révision Sport Abysse, « Réparation terminée » ; CAS-01000 terminée | QUO-01001 Royale Tourbillon | ORD-01011 / INV-01004 Sport Abysse 300m |
 
-Les commandes sont exécutées et les factures payées. Les huit montres ont une photo dans leur fiche produit.
+Les commandes sont exécutées et les factures payées. Les onze montres ont une photo dans leur fiche produit. Trois montres coûtent moins de 10 000 CHF, pour montrer la règle de prise en charge dans les deux sens : Sport Urban 38 Acier (7 900 CHF), Royale Petite Seconde Acier (9 500 CHF), Sport Riviera 34 Nacre (5 400 CHF).
 
 ## Demandes SAV « À valider » (pour l'équipe qualité)
 
@@ -22,6 +22,8 @@ Créées sans montre identifiée, elles ne sont pas acceptées automatiquement p
 | CAS-01014 | Marc Favre | Réparation, verre fêlé, montre d'occasion au numéro de série illisible |
 | CAS-01015 | Nathalie Girard | Plainte, rayure après une révision |
 | CAS-01016 | Antoine Rochat | Garantie, condensation sous le verre |
+| CAS-01017 | Elena Rossi | Réparation, Sport Riviera 34 Nacre (5 400 CHF) : sous le seuil, reste à valider |
+| CAS-01018 | Julien Perret | Garantie, Sport Urban 38 Acier (7 900 CHF) : sous le seuil, reste à valider |
 
 ## Données de test à supprimer avant une mise en production
 
