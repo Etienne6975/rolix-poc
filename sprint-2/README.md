@@ -1,7 +1,7 @@
 # Sprint 2
 
 - Revue de sprint : **17/12/2026**
-- Version de la solution Dynamics : **POC ROLIX 1.2.0.0**
+- Solution Power Apps : **ROLIX - Sprint 2** (`ROLIXSprint2`), version **1.2.0.0**
 - Statut : À faire : part de la base du Sprint 1 (copie de sprint-1/site et sprint-1/dynamics)
 - Force : **52** points, **11** user stories
 

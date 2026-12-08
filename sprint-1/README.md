@@ -1,7 +1,7 @@
 # Sprint 1
 
 - Revue de sprint : **10/12/2026**
-- Version de la solution Dynamics : **POC ROLIX 1.1.0.0**
+- Solution Power Apps : **ROLIX - Sprint 1** (`ROLIXSprint1`), version **1.1.0.0**
 - Statut : Terminé : 10 user stories faites et testées, US-10 partielle
 - Force : **62** points, **11** user stories
 

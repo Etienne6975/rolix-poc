@@ -1,7 +1,7 @@
 # Partie Dynamics 365 / Power Platform
 
 - Environnement : `BUT_INFO_SAE_DYYNAMICS_ROLIX` (https://butinfosaedyynamicsrolix.crm17.dynamics.com)
-- Solution : **POC ROLIX** (`POCROLIX`, éditeur préfixe `rlx`), version **1.2.0.0** = fin du Sprint 2 (en cours, base : Sprint 1)
+- Solution : **ROLIX - Sprint 2** (`ROLIXSprint2`, éditeur préfixe `rlx`), version **1.2.0.0** = fin du Sprint 2 (en cours, base : Sprint 1)
 
 ## Export de la solution
 

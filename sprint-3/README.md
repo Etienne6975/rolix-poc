@@ -1,7 +1,7 @@
 # Sprint 3
 
 - Revue de sprint : **18/02/2027**
-- Version de la solution Dynamics : **POC ROLIX 1.3.0.0**
+- Solution Power Apps : **ROLIX - Sprint 3** (`ROLIXSprint3`), version **1.3.0.0**
 - Statut : À faire : part de la base du Sprint 2 (initialisé ici avec la base du Sprint 1)
 - Force : **113** points, **11** user stories
 
