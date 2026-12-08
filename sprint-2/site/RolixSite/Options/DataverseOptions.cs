@@ -1,4 +1,4 @@
-namespace RolixSite.Options;
+﻿namespace RolixSite.Options;
 
 /// <summary>
 /// Connexion au Dataverse ROLIX (section "Dataverse" de appsettings.json).
@@ -29,6 +29,9 @@ public class DataverseOptions
     /// Ni inscription d'application, ni secret, ni Azure CLI.
     /// </summary>
     public bool UseDeviceLogin { get; set; }
+
+    /// <summary>Durée de mise en cache du catalogue (montres, collections, boutiques). 0 = relu à chaque page.</summary>
+    public int CacheSecondes { get; set; } = 300;
 
     public bool UsesClientSecret =>
         !string.IsNullOrWhiteSpace(TenantId) &&

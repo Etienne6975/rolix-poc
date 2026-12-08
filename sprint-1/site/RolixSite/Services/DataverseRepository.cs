@@ -1,13 +1,16 @@
 ﻿using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+using RolixSite.Options;
 using RolixSite.Models;
 
 namespace RolixSite.Services;
 
 /// <summary>Accès aux données ROLIX dans Dataverse (tables product, rlx_collection, site, lead, contact, incident).</summary>
-public class DataverseRepository(DataverseClient dv, IMemoryCache cache) : IRolixRepository
+public class DataverseRepository(DataverseClient dv, IMemoryCache cache, IOptions<DataverseOptions> options) : IRolixRepository
 {
-    private static readonly TimeSpan CacheDuree = TimeSpan.FromMinutes(5);
+    /// <summary>En développement (CacheSecondes = 0) chaque rechargement de page relit le CRM.</summary>
+    private TimeSpan CacheDuree => TimeSpan.FromSeconds(Math.Max(options.Value.CacheSecondes, 0.001));
 
     public bool EstConnecte => true;
 

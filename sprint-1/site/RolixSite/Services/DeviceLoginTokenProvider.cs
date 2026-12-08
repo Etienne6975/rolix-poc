@@ -1,4 +1,5 @@
-using System.Text.Json;
+﻿using System.Text.Json;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 using RolixSite.Options;
 
@@ -9,9 +10,10 @@ namespace RolixSite.Services;
 /// Microsoft prévu pour les exemples Dataverse. Aucune inscription d'application ni secret :
 /// au démarrage la console affiche un code à saisir sur https://microsoft.com/devicelogin,
 /// puis le site lit et écrit dans Dataverse avec les droits du compte connecté.
+/// La connexion est gardée (chiffrée, sur ce PC uniquement) : un redémarrage du site ne redemande pas le code.
 /// </summary>
 public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<DataverseOptions> options,
-    ILogger<DeviceLoginTokenProvider> logger) : BackgroundService
+    IDataProtectionProvider protection, ILogger<DeviceLoginTokenProvider> logger) : BackgroundService
 {
     /// <summary>Client public des exemples Dataverse (documenté par Microsoft pour le développement).</summary>
     private const string ClientId = "51f81489-12ee-4a9e-aaae-a2591f45987d";
@@ -28,6 +30,12 @@ public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<D
     public string? Erreur { get; private set; }
     public bool EstConnecte => _connecte.Task.IsCompletedSuccessfully;
 
+    private readonly IDataProtector _protecteur = protection.CreateProtector("RolixSite.ConnexionCrm");
+
+    /// <summary>Fichier où la connexion est gardée entre deux démarrages (chiffré par ASP.NET Core Data Protection).</summary>
+    private static readonly string FichierConnexion = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RolixSite", "connexion-crm.dat");
+
     private string Authority => $"https://login.microsoftonline.com/{_o.TenantId}/oauth2/v2.0";
     private string Scope => $"{_o.Url.TrimEnd('/')}/user_impersonation offline_access";
 
@@ -35,6 +43,13 @@ public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<D
     {
         try
         {
+            if (await ReprendreConnexionAsync(stoppingToken))
+            {
+                logger.LogWarning("ROLIX : connexion au CRM reprise, pas de code à saisir.");
+                _connecte.TrySetResult();
+                return;
+            }
+
             var http = httpFactory.CreateClient();
             using var resp = await http.PostAsync($"{Authority}/devicecode", new FormUrlEncodedContent(
                 new Dictionary<string, string> { ["client_id"] = ClientId, ["scope"] = Scope }), stoppingToken);
@@ -82,6 +97,39 @@ public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<D
         }
     }
 
+    /// <summary>Reprend la connexion gardée lors d'un démarrage précédent, si elle est encore valable.</summary>
+    private async Task<bool> ReprendreConnexionAsync(CancellationToken ct)
+    {
+        try
+        {
+            if (!File.Exists(FichierConnexion)) return false;
+            var contenu = _protecteur.Unprotect(await File.ReadAllTextAsync(FichierConnexion, ct)).Split('\n', 2);
+            if (contenu.Length != 2 || contenu[0] != _o.Url) return false; // autre environnement
+            var (ok, _) = await DemanderJetonAsync(new Dictionary<string, string>
+            {
+                ["grant_type"] = "refresh_token",
+                ["client_id"] = ClientId,
+                ["refresh_token"] = contenu[1],
+            }, ct);
+            return ok;
+        }
+        catch (Exception ex)
+        {
+            logger.LogInformation("ROLIX : connexion gardée inutilisable ({Message}), un nouveau code va être demandé.", ex.Message);
+            return false;
+        }
+    }
+
+    private void GarderConnexion()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FichierConnexion)!);
+            File.WriteAllText(FichierConnexion, _protecteur.Protect(_o.Url + "\n" + _refreshToken));
+        }
+        catch (Exception ex) { logger.LogWarning("ROLIX : connexion non gardée pour le prochain démarrage ({Message})", ex.Message); }
+    }
+
     private async Task<(bool Ok, string? Erreur)> DemanderJetonAsync(Dictionary<string, string> form, CancellationToken ct)
     {
         var http = httpFactory.CreateClient();
@@ -95,6 +143,7 @@ public class DeviceLoginTokenProvider(IHttpClientFactory httpFactory, IOptions<D
         _accessToken = root.GetProperty("access_token").GetString();
         if (root.TryGetProperty("refresh_token", out var r)) _refreshToken = r.GetString();
         _expiry = DateTimeOffset.UtcNow.AddSeconds(root.GetProperty("expires_in").GetInt32() - 120);
+        if (_refreshToken is not null) GarderConnexion();
         return (true, null);
     }
 
