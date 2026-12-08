@@ -14,7 +14,7 @@ Le dossier [`solution/`](solution) reçoit l'export non géré de chaque fin de 
 
 Pour réimporter : make.powerapps.com → Solutions → Importer une solution → choisir le zip.
 
-Pour exporter une nouvelle version : Solutions → POC ROLIX → passer la version à 1.x.0.0 → Exporter → Non gérée, puis déposer le zip ici.
+Pour exporter une nouvelle version : Solutions → ROLIX - Sprint 3 → vérifier la version 1.3.0.0 → Exporter → Non gérée, puis déposer le zip ici.
 
 ## Composants ajoutés au Sprint 1
 
